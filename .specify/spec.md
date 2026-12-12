@@ -31,6 +31,7 @@ Una persona con un conflicto cotidiano (arriendo, deuda, alimentos, vecinos) no 
 - **R10 (Medio)** La búsqueda de la FAQ ignora tildes, mayúsculas y errores de ortografía leves; devuelve el mejor ítem y hasta 3 alternativas; por debajo del umbral **[config]**, "sin coincidencia".
 - **R11 (Medio)** Toda información de LegalApp se muestra con su fuente y su fecha de captura, como complemento de la ruta.
 - **R12 (Medio)** Los textos de rutas y plantillas cumplen INFLESZ ≥ 65 y no tienen oraciones de más de 25 palabras.
+- **R13 (Alto)** `/api/voz` solo locuta contenido de la matriz (por `ruta_id`), nunca texto enviado por el cliente; sin clave → 501 y el cliente usa `speechSynthesis`.
 
 ## 5. Historias
 - H1. Como persona usuaria quiero contar mi problema con mi voz para no tener que escribir.
@@ -66,6 +67,11 @@ Una persona con un conflicto cotidiano (arriendo, deuda, alimentos, vecinos) no 
 - **CA23 (R10)** DADO "deposito ariendo" ENTONCES el mejor match es el ítem sobre el depósito de arriendo.
 - **CA24 (R10)** DADO "xyzzy" ENTONCES "sin coincidencia".
 - **CA25 (R11)** DADO una coincidencia ENTONCES la respuesta incluye `fuente_url` y `fecha_captura`.
+
+- **CA26 (R13)** DADO `GET /api/voz?ruta=arriendo_vivienda` con un locutor fake → 200 `audio/mpeg`, y el texto locutado empieza por la autoridad de esa ruta en `rutas.json`.
+- **CA27 (R13)** DADO `GET /api/voz?ruta=no_existe` → 404, sin llamar al locutor.
+- **CA28 (R8, R13)** DADO que no hay `OPENAI_API_KEY` → `/api/transcribir` y `/api/voz` responden 501 sin llamar a la red.
+- **CA29 (R6)** DADO que el transcriptor falla con un error que contiene el texto dictado → el log no contiene ese texto.
 
 ## 7. Fuera de alcance
 Estrategia jurídica del caso; casos fuera de Colombia; estado de procesos judiciales; guardar historial de la persona; inicio de sesión. Los posibles delitos solo se derivan a Fiscalía o Policía.

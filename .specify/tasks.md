@@ -21,9 +21,11 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
   **Pendiente antes de desplegar (T6.2):** rate limiting en `/api/orientar` y tope de gasto en la consola de Anthropic. **No verificado:** la llamada real a Claude (`npm run evaluar` con clave).
 
 ## Fase 2: voz en servidor
-- [ ] **T2.1** `Alto` (T→B→Q,S) Puerto `Transcriptor` + OpenAI + `POST /api/transcribir`. *CA18, CA19.*
-- [ ] **T2.2** `Medio` (B) Componente `Grabador` (MediaRecorder, aviso de privacidad, `aria-live`).
-- [ ] **T2.3** `Alto` (T→B→S) `Locutor` + `/api/voz`, con respaldo `speechSynthesis`.
+- [x] **T2.1** `Alto` (T→B→Q,S) Puerto `Transcriptor` + OpenAI + `POST /api/transcribir`. *CA18, CA19, CA28, CA29.*
+  **No verificado con el proveedor real:** OpenAI responde 403 `model_not_found` en transcripción con la clave actual. Acción del usuario: habilitar los modelos de transcripción en el proyecto de OpenAI.
+- [x] **T2.2** `Medio` (B) Hook `useGrabacion` (MediaRecorder → servidor, con respaldo de dictado del navegador y teclado). El componente visual y el **aviso de privacidad pasan a T5.1**.
+- [x] **T2.3** `Alto` (T→B→S) `Locutor` + `GET /api/voz?ruta=`, solo contenido de la matriz, en memoria por ruta, con respaldo `speechSynthesis`. *CA26, CA27, CA28.* Verificado con el proveedor real.
+  *Terminado (12-dic-2026):* 140 pruebas, `tsc`, `lint` y `build` en verde; `qa-auditor` APROBADO; `security-reviewer`: medios corregidos (ver `features/voz.md`).
 
 ## Fase 3: base de datos e ingesta
 - [ ] **T3.1** `Alto` (A→B→Q) Esquema Drizzle, migración inicial, roles, rollback.
@@ -36,7 +38,7 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [ ] **T4.2** `Alto` (T→B→S) `GET /api/faq` + `FaqRelacionadas`. *CA25.*
 
 ## Fase 5: interfaz accesible y deseables
-- [ ] **T5.1** `Medio` `Orientador`, `TarjetaRuta`, `BarraAccesibilidad`, `preferencias` (orden de la tarjeta, foco, `aria-live`).
+- [ ] **T5.1** `Alto` `Orientador`, `TarjetaRuta`, `BarraAccesibilidad`, `preferencias` (orden de la tarjeta, foco, `aria-live`) + botón de grabar con **aviso de privacidad de la Ley 1581 antes de la primera grabación** (OpenAI y el dictado del navegador son terceros). **Bloquea el lanzamiento.** Probar la grabación en Chrome Android y Safari iOS.
 - [ ] **T5.2** `Medio` `legibilidad` + script. *R12.*
 - [ ] **T5.3** `Alto` Asistente (`/api/asistente`).
 - [ ] **T5.4** `Alto` Redactor (`/api/redactar` + plantillas).
@@ -44,7 +46,7 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 
 ## Fase 6: precisión y despliegue
 - [ ] **T6.1** `Medio` `evaluar.mts` + `casos.csv` (≥ 90 % de acierto y 100 % de urgencias).
-- [ ] **T6.2** `Alto` Despliegue en Vercel + Neon (acción externa: requiere confirmación). Antes: rate limiting por IP en `/api/*`, tope de gasto en Anthropic/OpenAI (hallazgo medio 1 de seguridad, Fase 1) y límite de cuerpo en streaming o de plataforma (hoy un cuerpo chunked sin Content-Length se lee entero antes del 413).
+- [ ] **T6.2** `Alto` Despliegue en Vercel + Neon (acción externa: requiere confirmación). Antes: rate limiting por IP en `/api/*`, tope de gasto en Anthropic/OpenAI (hallazgo medio 1 de seguridad, Fase 1) y límite de duración y cuerpo en la plataforma. El límite de cuerpo en streaming ya está hecho (Fase 2). El rate limiting es más necesario desde la Fase 2: cada `/api/transcribir` usa unos 15 MB de memoria. Opcional: pregenerar los MP3 de `/api/voz` en el build (hoy se generan una vez por instancia en frío).
 
 ## Matriz regla → tarea
 R1 → T1.1, T1.3 · R2 → T1.2, T1.3 · R3 → T1.3 · R4 → T1.3 · R5 → T1.2, T1.4 · R6 → T1.4, T2.1, T4.2 · R7 → T1.5 · R8 → T2.1 · R9 → T3.2, T3.3 · R10 → T4.1 · R11 → T4.2 · R12 → T5.2

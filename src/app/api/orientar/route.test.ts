@@ -53,6 +53,21 @@ describe("POST /api/orientar", () => {
     expect((await r.json()).error).toBeTypeOf("string");
   });
 
+  it("seguridad: un cuerpo chunked de más de 16 KB → 413 sin leerlo entero", async () => {
+    let enviados = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        enviados += 1;
+        if (enviados > 1000) c.close();
+        else c.enqueue(new TextEncoder().encode("a".repeat(4096)));
+      },
+    });
+    const req = new Request("http://localhost/api/orientar", { method: "POST", body, duplex: "half" } as RequestInit);
+    const r = await POST(req);
+    expect(r.status).toBe(413);
+    expect(enviados).toBeLessThan(20);
+  });
+
   it("seguridad: la respuesta no expone las palabras clave de la matriz", async () => {
     const cuerpo = await (await POST(peticion({ texto: "mi vecino pone musica a todo volumen" }))).json();
     expect(cuerpo.ruta).not.toHaveProperty("palabras_clave");

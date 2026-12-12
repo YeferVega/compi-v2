@@ -1,0 +1,99 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { elegirMimeGrabacion, interpretarTranscripcion } from "@/components/grabacion";
+import { useDictado } from "@/components/useVoz";
+
+const sinSuscripcion = () => () => {};
+
+/** Tope de una grabación: el servidor acepta unos 60 s (5 MB). */
+const MAX_MS = 60_000;
+
+export type EstadoGrabacion = "listo" | "grabando" | "transcribiendo";
+
+/**
+ * Habla → texto. Graba con MediaRecorder y transcribe en el servidor (/api/transcribir).
+ * Si el servidor no tiene voz (501) o el navegador no puede grabar, usa el dictado
+ * del navegador (Web Speech); si tampoco hay, la persona escribe o usa el teclado.
+ */
+export function useGrabacion(alTerminar: (texto: string) => void) {
+  const dictado = useDictado(alTerminar);
+  const [estado, setEstado] = useState<EstadoGrabacion>("listo");
+  const [error, setError] = useState<string | null>(null);
+  const [servidorSinVoz, setServidorSinVoz] = useState(false);
+  const grabador = useRef<MediaRecorder | null>(null);
+  const tope = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // En el servidor es false; en el cliente se lee sin romper la hidratación.
+  const hayGrabador = useSyncExternalStore(
+    sinSuscripcion,
+    () => "MediaRecorder" in window && Boolean(navigator.mediaDevices?.getUserMedia),
+    () => false,
+  );
+  const puedeGrabar = hayGrabador && !servidorSinVoz;
+
+  const enviar = useCallback(
+    async (audio: Blob) => {
+      setEstado("transcribiendo");
+      try {
+        const form = new FormData();
+        form.append("audio", audio, "grabacion");
+        const r = await fetch("/api/transcribir", { method: "POST", body: form });
+        const resultado = interpretarTranscripcion(r.status, await r.json().catch(() => null));
+        if (resultado.tipo === "texto") alTerminar(resultado.texto);
+        else if (resultado.tipo === "sin_servidor") {
+          setServidorSinVoz(true);
+          setError(dictado.disponible ? "Toque de nuevo el micrófono para dictar." : "Escriba su caso o use el micrófono del teclado.");
+        } else setError(resultado.mensaje);
+      } catch {
+        setError("Sin conexión. Intente de nuevo o escriba su caso.");
+      } finally {
+        setEstado("listo");
+      }
+    },
+    [alTerminar, dictado.disponible],
+  );
+
+  const detener = useCallback(() => {
+    if (tope.current) clearTimeout(tope.current);
+    if (grabador.current?.state === "recording") grabador.current.stop();
+    dictado.detener();
+  }, [dictado]);
+
+  const iniciar = useCallback(async () => {
+    setError(null);
+    if (!puedeGrabar) {
+      if (dictado.disponible) dictado.iniciar();
+      else setError("Su teléfono no permite grabar aquí. Use el micrófono del teclado.");
+      return;
+    }
+    const mime = elegirMimeGrabacion((m) => MediaRecorder.isTypeSupported(m));
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const g = mime ? new MediaRecorder(flujo, { mimeType: mime }) : new MediaRecorder(flujo);
+      const partes: Blob[] = [];
+      g.ondataavailable = (e) => e.data.size > 0 && partes.push(e.data);
+      g.onstop = () => {
+        flujo.getTracks().forEach((t) => t.stop());
+        void enviar(new Blob(partes, { type: g.mimeType || mime || "audio/webm" }));
+      };
+      grabador.current = g;
+      g.start();
+      setEstado("grabando");
+      tope.current = setTimeout(detener, MAX_MS);
+    } catch {
+      setError("Para hablar, permita el uso del micrófono.");
+      setEstado("listo");
+    }
+  }, [puedeGrabar, dictado, enviar, detener]);
+
+  useEffect(() => () => detener(), [detener]);
+
+  return {
+    disponible: puedeGrabar || dictado.disponible,
+    estado: dictado.escuchando ? ("grabando" as const) : estado,
+    error: error ?? dictado.error,
+    iniciar,
+    detener,
+  };
+}

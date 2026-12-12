@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MAX_PREGUNTAS } from "@/domain/clasificacion";
 import { orientar } from "@/domain/orientar";
 import { aRespuestaPublica } from "@/domain/respuesta-publica";
+import { leerCuerpoAcotado } from "@/server/http/cuerpo";
 import { describirError } from "@/server/ia";
 import { dependenciasOrientar } from "@/server/orientacion";
 
@@ -23,15 +24,17 @@ const MAX_BYTES = 16 * 1024;
 const DEMASIADO_GRANDE = () => Response.json({ error: "El mensaje es demasiado largo" }, { status: 413 });
 
 export async function POST(request: Request): Promise<Response> {
-  const declarado = Number(request.headers.get("content-length") ?? 0);
-  if (declarado > MAX_BYTES) return DEMASIADO_GRANDE();
+  // Content-Length puede faltar (chunked) o mentir: se cuenta lo que llega y se corta a tiempo.
+  const leido = await leerCuerpoAcotado(request, MAX_BYTES);
+  if (!leido.ok) {
+    return leido.motivo === "grande"
+      ? DEMASIADO_GRANDE()
+      : Response.json({ error: "La conexión está muy lenta. Intente de nuevo." }, { status: 408 });
+  }
 
   let cuerpo: unknown;
   try {
-    // Content-Length puede faltar o mentir: se mide también lo leído.
-    const crudo = await request.text();
-    if (new TextEncoder().encode(crudo).byteLength > MAX_BYTES) return DEMASIADO_GRANDE();
-    cuerpo = JSON.parse(crudo);
+    cuerpo = JSON.parse(new TextDecoder().decode(leido.bytes));
   } catch {
     return Response.json({ error: "El cuerpo debe ser JSON" }, { status: 400 });
   }
