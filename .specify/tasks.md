@@ -12,11 +12,13 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
   *Terminado:* `npx tsc --noEmit`, `npm run lint`, `npm test` y `npm run build` en verde (12-dic-2026). Nota: `next build` exige y repone `allowJs: true`; se acepta.
 
 ## Fase 1: núcleo de orientación
-- [ ] **T1.1** `Alto` (T→B) Esquema de rutas + `rutas.json`. *CA3; matriz válida.*
-- [ ] **T1.2** `Alto` (T→B) Clasificador sin IA. *CA6, CA14, CA15.*
-- [ ] **T1.3** `Alto` (T→B) `orientar()` con puerto `Clasificador` y reloj. *CA1, CA2, CA4, CA5, CA7 a CA12.*
-- [ ] **T1.4** `Alto` (T→B→S) Adaptador Claude `server-only` + respaldo. *CA13, CA16.*
-- [ ] **T1.5** `Alto` (T→B→Q,S) `POST /api/orientar`. *CA17.*
+- [x] **T1.1** `Alto` (T→B) Esquema de rutas + `rutas.json`. *CA3; matriz válida.*
+- [x] **T1.2** `Alto` (T→B) Clasificador sin IA. *CA6, CA14, CA15.*
+- [x] **T1.3** `Alto` (T→B) `orientar()` con puerto `Clasificador` y reloj. *CA1, CA2, CA4, CA5, CA7 a CA12.*
+- [x] **T1.4** `Alto` (T→B→S) Adaptador Claude `server-only` + respaldo. *CA13, CA16.*
+- [x] **T1.5** `Alto` (T→B→Q,S) `POST /api/orientar`. *CA17.*
+  *Terminado (12-dic-2026):* 64 pruebas, `tsc`, `lint` y `build` en verde; prueba de humo con `next start`; `qa-auditor` APROBADO; `security-reviewer`: medios 2 y 3 corregidos (ver `features/nucleo.md`).
+  **Pendiente antes de desplegar (T6.2):** rate limiting en `/api/orientar` y tope de gasto en la consola de Anthropic. **No verificado:** la llamada real a Claude (`npm run evaluar` con clave).
 
 ## Fase 2: voz en servidor
 - [ ] **T2.1** `Alto` (T→B→Q,S) Puerto `Transcriptor` + OpenAI + `POST /api/transcribir`. *CA18, CA19.*
@@ -42,7 +44,7 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 
 ## Fase 6: precisión y despliegue
 - [ ] **T6.1** `Medio` `evaluar.mts` + `casos.csv` (≥ 90 % de acierto y 100 % de urgencias).
-- [ ] **T6.2** `Bajo` Despliegue en Vercel + Neon (acción externa: requiere confirmación).
+- [ ] **T6.2** `Alto` Despliegue en Vercel + Neon (acción externa: requiere confirmación). Antes: rate limiting por IP en `/api/*`, tope de gasto en Anthropic/OpenAI (hallazgo medio 1 de seguridad, Fase 1) y límite de cuerpo en streaming o de plataforma (hoy un cuerpo chunked sin Content-Length se lee entero antes del 413).
 
 ## Matriz regla → tarea
 R1 → T1.1, T1.3 · R2 → T1.2, T1.3 · R3 → T1.3 · R4 → T1.3 · R5 → T1.2, T1.4 · R6 → T1.4, T2.1, T4.2 · R7 → T1.5 · R8 → T2.1 · R9 → T3.2, T3.3 · R10 → T4.1 · R11 → T4.2 · R12 → T5.2

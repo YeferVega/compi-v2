@@ -1,0 +1,488 @@
+[
+  {
+    "id": "arriendo_vivienda",
+    "problema": "Problemas con el arriendo de una vivienda",
+    "frases_tipicas": [
+      "el dueño del apartamento no me devuelve el depósito",
+      "me quieren sacar de la casa donde vivo en arriendo",
+      "el inquilino no me paga el arriendo",
+      "el arrendador no quiere hacer las reparaciones"
+    ],
+    "palabras_clave": [
+      "arriendo",
+      "arrendador",
+      "arrendatario",
+      "inquilino",
+      "deposito",
+      "apartamento",
+      "casero",
+      "canon",
+      "desalojo",
+      "sacar de la casa",
+      "contrato de arrendamiento"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿Usted es quien vive en arriendo o el dueño?",
+      "¿Hay un contrato escrito?"
+    ],
+    "autoridad": "Primero, un centro de conciliación gratuito (Casa de Justicia, consultorio jurídico o conciliador en equidad). Si no hay acuerdo, un juez civil municipal o de pequeñas causas.",
+    "por_que": "Los problemas de arriendo de vivienda se pueden arreglar con un acuerdo. Si no hay acuerdo, los decide un juez civil, según cuánto dinero esté en juego.",
+    "normas": [
+      {
+        "cita": "Ley 820 de 2003 (arriendo de vivienda urbana)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0820_2003.html"
+      },
+      {
+        "cita": "Ley 2220 de 2022 (estatuto de conciliación)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_2220_2022.html"
+      },
+      {
+        "cita": "Código General del Proceso, Ley 1564 de 2012",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1564_2012.html"
+      }
+    ],
+    "conciliacion_previa": "recomendada",
+    "conciliacion_texto": "Intente primero un acuerdo con ayuda de un conciliador. Es gratis en Casas de Justicia y consultorios jurídicos.",
+    "pasos": [
+      "Reúna el contrato, los recibos de pago y los mensajes con la otra persona.",
+      "Pida una cita de conciliación en la Casa de Justicia o en un consultorio jurídico.",
+      "Si no llegan a un acuerdo, allí le explican cómo demandar ante el juez."
+    ],
+    "documentos": [
+      "Cédula",
+      "Contrato de arriendo, si lo hay",
+      "Recibos de pago o transferencias",
+      "Mensajes o cartas con la otra persona"
+    ],
+    "alternativas": [
+      "Conciliador en equidad de su barrio",
+      "Consultorio jurídico de una universidad"
+    ],
+    "sitios": [
+      "casa_justicia",
+      "consultorio_juridico"
+    ],
+    "costo": "La conciliación en Casas de Justicia y consultorios jurídicos es gratis.",
+    "derivar_a_humano_si": [
+      "Ya hay un proceso de desalojo en curso",
+      "El inmueble es un local comercial y no una vivienda"
+    ],
+    "urgente": false,
+    "plantilla": "solicitud_conciliacion",
+    "validado": false
+  },
+  {
+    "id": "deuda_me_deben",
+    "problema": "Alguien le debe dinero",
+    "frases_tipicas": [
+      "le presté plata a un amigo y no me paga",
+      "un cliente no me pagó un trabajo",
+      "tengo una letra firmada y no me pagan"
+    ],
+    "palabras_clave": [
+      "me deben",
+      "no me paga",
+      "no me pago",
+      "preste",
+      "prestamo",
+      "deuda",
+      "plata",
+      "dinero",
+      "letra",
+      "pagare",
+      "cobrar"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿Tiene un documento firmado, como una letra, un pagaré o una factura?",
+      "¿Más o menos cuánto le deben?"
+    ],
+    "autoridad": "Primero, un centro de conciliación gratuito. Si no le pagan, un juez de pequeñas causas o civil municipal, según el monto.",
+    "por_que": "Cobrar una deuda es un asunto civil. El juez que lo decide depende de cuánto dinero le deben; en deudas pequeñas existe un proceso más sencillo.",
+    "normas": [
+      {
+        "cita": "Código General del Proceso, Ley 1564 de 2012, arts. 17, 25 y 419",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1564_2012.html"
+      },
+      {
+        "cita": "Ley 2220 de 2022 (estatuto de conciliación)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_2220_2022.html"
+      }
+    ],
+    "conciliacion_previa": "depende",
+    "conciliacion_texto": "Si no tiene un documento firmado, conviene intentar primero un acuerdo con un conciliador. Si tiene una letra o un pagaré, pregunte si puede ir directo al juez.",
+    "pasos": [
+      "Reúna las pruebas de la deuda: documentos, mensajes, transferencias o testigos.",
+      "Pida una cita de conciliación en la Casa de Justicia o en un consultorio jurídico.",
+      "Si no le pagan, allí le explican cómo demandar ante el juez."
+    ],
+    "documentos": [
+      "Cédula",
+      "Letra, pagaré o factura, si la tiene",
+      "Mensajes o comprobantes de la deuda"
+    ],
+    "alternativas": [
+      "Conciliador en equidad",
+      "Consultorio jurídico de una universidad"
+    ],
+    "sitios": [
+      "casa_justicia",
+      "consultorio_juridico"
+    ],
+    "costo": "La conciliación en Casas de Justicia y consultorios jurídicos es gratis.",
+    "derivar_a_humano_si": [
+      "La deuda es con un banco o una empresa grande",
+      "Ya hay un proceso judicial"
+    ],
+    "urgente": false,
+    "plantilla": "solicitud_conciliacion",
+    "validado": false
+  },
+  {
+    "id": "alimentos",
+    "problema": "Cuota de alimentos para hijos o hijas",
+    "frases_tipicas": [
+      "el papá de mi hijo no me da plata para la niña",
+      "la mamá de mis hijos me pide una cuota",
+      "no está pagando la cuota de alimentos"
+    ],
+    "palabras_clave": [
+      "cuota",
+      "alimentos",
+      "manutencion",
+      "mi hijo",
+      "mi hija",
+      "mis hijos",
+      "el papa de",
+      "la mama de",
+      "no responde por",
+      "pension alimentaria"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿El niño, niña o adolescente es menor de 18 años?",
+      "¿Ya hay una cuota fijada antes, por acuerdo o por un juez?"
+    ],
+    "autoridad": "Para acordar la cuota: Comisaría de Familia, Bienestar Familiar (ICBF) o un centro de conciliación. Si no hay acuerdo, un juez de familia.",
+    "por_que": "La cuota de alimentos protege los derechos de niños, niñas y adolescentes. Primero se busca un acuerdo ante una autoridad de familia; si no lo hay, decide un juez de familia.",
+    "normas": [
+      {
+        "cita": "Código de la Infancia y la Adolescencia, Ley 1098 de 2006",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1098_2006.html"
+      },
+      {
+        "cita": "Ley 2220 de 2022 (estatuto de conciliación)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_2220_2022.html"
+      }
+    ],
+    "conciliacion_previa": "obligatoria",
+    "conciliacion_texto": "Antes de demandar ante un juez hay que intentar una conciliación. Es gratis en la Comisaría de Familia, el ICBF o una Casa de Justicia.",
+    "pasos": [
+      "Pida una cita en la Comisaría de Familia, el ICBF o la Casa de Justicia.",
+      "Lleve los documentos del niño o niña y pruebas de los gastos.",
+      "En la cita se busca un acuerdo sobre la cuota. Si no hay acuerdo, le indican cómo ir ante el juez de familia."
+    ],
+    "documentos": [
+      "Su cédula",
+      "Registro civil de nacimiento del niño o niña",
+      "Recibos de gastos: estudio, salud, comida",
+      "Dirección o teléfono de la otra persona, si los tiene"
+    ],
+    "alternativas": [
+      "Centro de conciliación de un consultorio jurídico",
+      "Casa de Justicia"
+    ],
+    "sitios": [
+      "comisaria_familia",
+      "icbf",
+      "casa_justicia"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [
+      "Hay violencia en la familia",
+      "La otra persona vive fuera del país"
+    ],
+    "urgente": false,
+    "plantilla": "solicitud_conciliacion",
+    "validado": false
+  },
+  {
+    "id": "convivencia_vecinos",
+    "problema": "Problemas de convivencia con vecinos",
+    "frases_tipicas": [
+      "mi vecino pone música a todo volumen toda la noche",
+      "el perro del vecino ensucia mi entrada",
+      "los del apartamento de arriba hacen mucho ruido"
+    ],
+    "palabras_clave": [
+      "vecino",
+      "vecina",
+      "ruido",
+      "musica",
+      "volumen",
+      "perro",
+      "mascota",
+      "basura",
+      "convivencia",
+      "conjunto",
+      "edificio",
+      "administracion"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿Viven en un conjunto o edificio con administración?",
+      "¿Hay amenazas o violencia?"
+    ],
+    "autoridad": "Inspección de Policía de su localidad. Si vive en conjunto o edificio, primero el comité de convivencia o la administración.",
+    "por_que": "El ruido, las mascotas y otros problemas entre vecinos son comportamientos de convivencia. Los atiende la Policía y los decide un inspector de Policía.",
+    "normas": [
+      {
+        "cita": "Código Nacional de Seguridad y Convivencia Ciudadana, Ley 1801 de 2016",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1801_2016.html"
+      },
+      {
+        "cita": "Régimen de propiedad horizontal, Ley 675 de 2001",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0675_2001.html"
+      }
+    ],
+    "conciliacion_previa": "recomendada",
+    "conciliacion_texto": "Hablar o conciliar con el vecino suele ser lo más rápido. Un conciliador en equidad o la Casa de Justicia pueden ayudar gratis.",
+    "pasos": [
+      "Si el problema está pasando ahora, llame a la Policía al 123.",
+      "Anote fechas y horas, y guarde fotos, videos o audios.",
+      "Pida una cita de conciliación o presente una queja ante la Inspección de Policía."
+    ],
+    "documentos": [
+      "Cédula",
+      "Fotos, videos o audios del problema",
+      "Fechas y horas en que pasó"
+    ],
+    "alternativas": [
+      "Conciliador en equidad",
+      "Comité de convivencia del conjunto",
+      "Casa de Justicia"
+    ],
+    "sitios": [
+      "inspeccion_policia",
+      "casa_justicia"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [
+      "Hay amenazas o violencia",
+      "El problema involucra daños graves a la vivienda"
+    ],
+    "urgente": false,
+    "validado": false
+  },
+  {
+    "id": "violencia_familiar",
+    "problema": "Violencia en la familia o en la pareja",
+    "frases_tipicas": [
+      "mi pareja me pegó",
+      "tengo miedo de volver a mi casa",
+      "mi esposo me amenaza"
+    ],
+    "palabras_clave": [
+      "pego",
+      "golpe",
+      "golpeo",
+      "maltrato",
+      "violencia",
+      "amenaza",
+      "miedo",
+      "me agrede",
+      "abuso",
+      "me pega"
+    ],
+    "datos_que_cambian_la_ruta": [],
+    "autoridad": "Comisaría de Familia. Si está en peligro ahora, llame al 123.",
+    "por_que": "La Comisaría de Familia puede darle de urgencia una orden para protegerle. La orden también cubre a su familia. Se llama medida de protección.",
+    "normas": [
+      {
+        "cita": "Ley 2126 de 2021 (Comisarías de Familia)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_2126_2021.html"
+      },
+      {
+        "cita": "Ley 1257 de 2008 (violencia contra las mujeres)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1257_2008.html"
+      }
+    ],
+    "conciliacion_previa": "no_aplica",
+    "conciliacion_texto": "La violencia no se concilia. Usted no tiene que llegar a un acuerdo con quien le hace daño.",
+    "pasos": [
+      "Si está en peligro ahora, llame al 123.",
+      "Vaya a la Comisaría de Familia y pida una medida de protección.",
+      "Si es mujer, puede llamar a la Línea 155 para recibir orientación."
+    ],
+    "documentos": [
+      "Cédula, si la tiene a mano (no es indispensable)",
+      "Fotos, mensajes o certificados médicos, si los tiene"
+    ],
+    "alternativas": [
+      "Línea 155 (orientación a mujeres)",
+      "Fiscalía, para denunciar"
+    ],
+    "sitios": [
+      "comisaria_familia"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [
+      "Siempre: es un caso urgente"
+    ],
+    "urgente": true,
+    "validado": false
+  },
+  {
+    "id": "consumidor_garantia",
+    "problema": "Producto o servicio defectuoso y garantía",
+    "frases_tipicas": [
+      "compré una nevera y no funciona y no me responden",
+      "el celular salió malo y no me lo cambian",
+      "no me quieren hacer valer la garantía"
+    ],
+    "palabras_clave": [
+      "garantia",
+      "compre",
+      "producto",
+      "almacen",
+      "tienda",
+      "defectuoso",
+      "no funciona",
+      "salio malo",
+      "devolucion",
+      "factura de compra"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿Ya hizo el reclamo directamente al vendedor?"
+    ],
+    "autoridad": "Primero, reclamo directo al vendedor o fabricante. Si no le responden o le niegan la garantía, la Superintendencia de Industria y Comercio (SIC).",
+    "por_que": "Las personas que compran tienen derecho a la garantía. Si la empresa no cumple, la SIC puede resolver el caso.",
+    "normas": [
+      {
+        "cita": "Estatuto del Consumidor, Ley 1480 de 2011",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_1480_2011.html"
+      }
+    ],
+    "conciliacion_previa": "no_aplica",
+    "conciliacion_texto": "No necesita conciliar, pero debe hacer primero el reclamo directo a la empresa.",
+    "pasos": [
+      "Haga el reclamo por escrito al vendedor y guarde una copia.",
+      "Si la empresa no cumple, presente una queja o demanda ante la SIC.",
+      "La SIC tiene canales en línea y puntos de atención."
+    ],
+    "documentos": [
+      "Factura o comprobante de compra",
+      "Copia del reclamo que hizo al vendedor",
+      "Fotos del producto"
+    ],
+    "alternativas": [
+      "Liga o asociación de consumidores",
+      "Casa del Consumidor"
+    ],
+    "sitios": [
+      "sic"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [
+      "El producto causó un daño a su salud"
+    ],
+    "urgente": false,
+    "plantilla": "reclamo_garantia",
+    "validado": false
+  },
+  {
+    "id": "posible_delito",
+    "problema": "Un posible delito: robo, amenazas, estafa o lesiones",
+    "frases_tipicas": [
+      "me robaron el celular",
+      "me estafaron por internet",
+      "me están amenazando por WhatsApp"
+    ],
+    "palabras_clave": [
+      "robaron",
+      "robo",
+      "hurto",
+      "atraco",
+      "estafa",
+      "estafaron",
+      "extorsion",
+      "denuncia",
+      "delito",
+      "gota a gota"
+    ],
+    "datos_que_cambian_la_ruta": [
+      "¿Está en peligro ahora?"
+    ],
+    "autoridad": "Fiscalía General de la Nación o Policía, para presentar una denuncia. Si está en peligro, llame al 123.",
+    "por_que": "Los delitos los investiga la Fiscalía. La denuncia es el primer paso.",
+    "normas": [
+      {
+        "cita": "Código de Procedimiento Penal, Ley 906 de 2004",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0906_2004.html"
+      }
+    ],
+    "conciliacion_previa": "depende",
+    "conciliacion_texto": "Algunos delitos menores exigen intentar una conciliación ante la Fiscalía. Allí le indican si es su caso.",
+    "pasos": [
+      "Si está en peligro, llame al 123.",
+      "Presente la denuncia en la Fiscalía, en una estación de Policía o en línea.",
+      "Guarde el número de la denuncia."
+    ],
+    "documentos": [
+      "Cédula",
+      "Pruebas: fotos, mensajes, capturas de pantalla, datos de testigos"
+    ],
+    "alternativas": [
+      "Casa de Justicia, para orientación"
+    ],
+    "sitios": [
+      "fiscalia"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [
+      "Siempre conviene que una persona revise el caso"
+    ],
+    "urgente": false,
+    "validado": false
+  },
+  {
+    "id": "orientacion_humana",
+    "problema": "Casos que necesitan que una persona los revise",
+    "frases_tipicas": [
+      "no sé qué hacer con mi problema",
+      "es un caso complicado"
+    ],
+    "palabras_clave": [],
+    "datos_que_cambian_la_ruta": [],
+    "autoridad": "Casa de Justicia o consultorio jurídico de una universidad. Allí le orientan gratis.",
+    "por_que": "No tenemos certeza de cuál es la entidad correcta para su caso. Una persona puede revisarlo con usted y decirle a dónde ir.",
+    "normas": [
+      {
+        "cita": "Ley 2113 de 2021 (consultorios jurídicos)",
+        "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_2113_2021.html"
+      }
+    ],
+    "conciliacion_previa": "depende",
+    "conciliacion_texto": "La persona que le atienda le dirá si debe conciliar antes.",
+    "pasos": [
+      "Busque la Casa de Justicia o el consultorio jurídico más cercano.",
+      "Lleve por escrito lo que pasó, con fechas.",
+      "Lleve los documentos que tenga sobre el caso."
+    ],
+    "documentos": [
+      "Cédula",
+      "Documentos o mensajes relacionados con el caso"
+    ],
+    "alternativas": [
+      "Personería municipal",
+      "Defensoría del Pueblo"
+    ],
+    "sitios": [
+      "casa_justicia",
+      "consultorio_juridico",
+      "personeria"
+    ],
+    "costo": "Gratis.",
+    "derivar_a_humano_si": [],
+    "urgente": false,
+    "validado": false,
+    "plantilla": "derecho_peticion"
+  }
+]

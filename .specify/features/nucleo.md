@@ -1,5 +1,5 @@
 # Núcleo de orientación (Fase 1: T1.1 a T1.5)
-Estado: propuesta · Nivel: Alto · Reglas: R1, R2, R3, R4, R5, R6, R7
+Estado: terminada (12-dic-2026) · Nivel: Alto · Reglas: R1, R2, R3, R4, R5, R6, R7
 
 ## Objetivo
 Dado el relato de la persona (y como máximo 2 respuestas), decidir si se hace una pregunta aclaratoria, qué ruta validada mostrar o si se deriva a una persona, sin que el modelo invente autoridades ni normas. Si no hay IA, la decisión sale por palabras clave.
@@ -50,14 +50,22 @@ Dado el relato de la persona (y como máximo 2 respuestas), decidir si se hace u
 - **CA17** DADO un cuerpo no JSON → 400; un texto de 2 caracteres → 400; 3 respuestas → 400.
 
 ## Pasos
-- [ ] 1. T1.1 Rojo: pruebas de `crearMatriz` (válida, id duplicado, falta una obligatoria, campo inválido) → Verde: `rutas.ts`, `tipos-sitio.ts`, `matriz.ts`, `rutas.json`.
-- [ ] 2. T1.2 Rojo: CA6, CA14, CA15 y cero coincidencias → Verde: `clasificador-sin-ia.ts`.
-- [ ] 3. T1.3 Rojo: CA1, CA2, CA4, CA5, CA7 a CA12 con un `Clasificador` fake y un reloj fijo → Verde: `orientar.ts`.
-- [ ] 4. T1.4 Rojo: CA3 (esquema), CA13, CA16 con un principal fake que lanza error y un log espía → Verde: `server/ia.ts` y `server/clasificador-claude.ts`.
-- [ ] 5. T1.5 Rojo: CA17 y un caso feliz llamando al `POST` exportado → Verde: `route.ts`.
-- [ ] 6. Verificar: `tsc`, `lint`, `test`, `build`; `qa-auditor` + `security-reviewer` sobre el diff; actualizar `tasks.md`.
+- [x] 1. T1.1 Rojo: pruebas de `crearMatriz` (válida, id duplicado, falta una obligatoria, campo inválido) → Verde: `rutas.ts`, `tipos-sitio.ts`, `matriz.ts`, `rutas.json`.
+- [x] 2. T1.2 Rojo: CA6, CA14, CA15 y cero coincidencias → Verde: `clasificador-sin-ia.ts`.
+- [x] 3. T1.3 Rojo: CA1, CA2, CA4, CA5, CA7 a CA12 con un `Clasificador` fake y un reloj fijo → Verde: `orientar.ts`.
+- [x] 4. T1.4 Rojo: CA3 (esquema), CA13, CA16 con un principal fake que lanza error y un log espía → Verde: `server/ia.ts`, `server/clasificador-claude.ts` y `server/orientacion.ts` (conexión con el SDK).
+- [x] 5. T1.5 Rojo: CA17 y un caso feliz llamando al `POST` exportado → Verde: `route.ts`.
+- [x] 6. Verificar: `tsc`, `lint`, `test` (50) y `build` en verde, más una prueba de humo con `next start` + curl; `qa-auditor` + `security-reviewer` sobre el diff; actualizar `tasks.md`.
 
 ## Decisiones
 - 2026-12-12 Dominio puro con la matriz y el clasificador inyectados (la referencia importaba módulos globales) — lo exigen los perfiles y la constitución §2, y permite probar sin red.
 - 2026-12-12 Se aplaza a T5.4 la validación "toda `plantilla` referida existe", porque las plantillas llegan en la Fase 5.
 - 2026-12-12 `ms` (tiempo de respuesta) se calcula con el reloj inyectado, no con `Date.now()` dentro del dominio.
+- 2026-12-12 `describirError` ya no registra `error.message` de errores genéricos (la referencia sí lo hacía), porque el mensaje podría contener el relato (R6, CA16). Solo se registran el estado y el nombre.
+- 2026-12-12 Si el modelo devuelve `orientacion_humana`, se trata como derivación (`derivado = true`) aunque el enum ya lo excluya: defensa en profundidad.
+- 2026-12-12 Auditoría: `qa-auditor` APROBADO. `security-reviewer` no encontró nada crítico ni alto; corregí 3 medios y 2 bajos:
+  - **Medio 2:** `pregunta_aclaratoria` y `resumen` se limpian después del modelo (≤ 200/150 caracteres, sin URL ni teléfonos; si no cumplen → `null`). No se puso `.max` en el esquema para no forzar el respaldo.
+  - **Medio 3:** se quitan `<` y `>` de todo el texto del cliente y las respuestas previas van en `<respuestas>`. Se conserva el contrato `{pregunta, respuesta}` porque lo usan `evaluar.mts` y la interfaz.
+  - **Medio 1 (parcial):** `max_tokens` pasa de 8000 a 1000. **El rate limiting y el tope de gasto en la consola quedan pendientes para T6.2, antes de desplegar.**
+  - **Bajos 4 y 5:** 413 por encima de 16 KB, y la respuesta solo lleva una lista blanca de campos (`respuesta-publica.ts`).
+- 2026-12-12 El SDK entra por el puerto `LlamarModelo`; así el adaptador se prueba sin red y `orientacion.ts` es la única pieza sin prueba unitaria (se cubre con la prueba de humo y con `npm run evaluar`).
