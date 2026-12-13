@@ -25,7 +25,7 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
   return (
     <article aria-labelledby="urgente-titulo">
       <h1 id="urgente-titulo" ref={tituloRef} tabIndex={-1} className="text-titulo leading-tight font-extrabold">
-        {URGENTE.acogida}
+        {ruta.mensaje_empatico ?? URGENTE.acogida}
       </h1>
 
       <a
@@ -41,6 +41,7 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
 
       {/* Lectura en voz alta: la tarjeta anterior la ofrecía también en urgencia. Va después del 123. */}
       <BotonLeer ruta={ruta} extra="mt-4" />
+      <p className="mt-2 text-suave">{URGENTE.audifonos}</p>
 
       <h2 className="mt-7 mb-3 font-bold">{URGENTE.lineasTitulo}</h2>
       <ul className="flex flex-col gap-2.5">

@@ -73,6 +73,26 @@ describe("Pantalla urgente: Léamelo (no se pierde la lectura en voz alta que te
   });
 });
 
+describe("Pantalla urgente: acogida por ruta y audífonos", () => {
+  it("con mensaje_empatico, el h1 con foco lo muestra; sin él, muestra URGENTE.acogida", async () => {
+    const frase = "Le creemos. Usted no tiene la culpa. Puede pedir ayuda a su ritmo.";
+    await aLaUrgencia(respuestaRuta({ urgente: true, ruta: { id: "violencia_familiar", urgente: true, mensaje_empatico: frase } }));
+    const h1 = await screen.findByRole("heading", { level: 1, name: frase });
+    expect(document.activeElement).toBe(h1);
+    expect(screen.getByRole("main").querySelector("a, button")?.getAttribute("href")).toBe("tel:123");
+  });
+
+  it("junto a Léamelo aparece el aviso de audífonos y la voz no arranca sola", async () => {
+    const speak = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn(), getVoices: () => [] });
+    await aLaUrgencia(respuestaRuta({ urgente: true, ruta: { id: "violencia_familiar", urgente: true } }));
+    await screen.findByRole("button", { name: "Léamelo" });
+    expect(screen.getByText(URGENTE.audifonos)).toBeTruthy();
+    expect(URGENTE.audifonos).toBe("Si alguien puede oír, use audífonos.");
+    expect(speak).not.toHaveBeenCalled();
+  });
+});
+
 describe("Pantalla urgente: salida y reinicio", () => {
   it("'Consultar otro problema' vuelve al inicio", async () => {
     const u = await aLaUrgencia(respuestaRuta({ urgente: true }));

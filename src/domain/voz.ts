@@ -19,9 +19,12 @@ function lista(items: ReadonlyArray<string>): string {
  * validada (R1, R13): nunca de la persona ni del modelo.
  */
 export function textoParaLeer(
-  ruta: Pick<Ruta, "autoridad" | "pasos" | "documentos" | "conciliacion_texto" | "por_que" | "normas">,
+  ruta: Pick<Ruta, "autoridad" | "pasos" | "documentos" | "conciliacion_texto" | "por_que" | "normas"> & {
+    readonly mensaje_empatico?: string | undefined;
+  },
 ): string {
   const partes = [
+    ruta.mensaje_empatico ? ruta.mensaje_empatico : null,
     `Vaya a: ${ruta.autoridad}`,
     `Qué hacer: ${lista(ruta.pasos)}.`,
     ruta.documentos.length ? `Qué llevar: ${lista(ruta.documentos)}.` : null,

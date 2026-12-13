@@ -44,4 +44,16 @@ describe("textoParaLeer", () => {
     const r = { ...ruta("arriendo_vivienda"), conciliacion_texto: "" };
     expect(textoParaLeer(r)).not.toContain("Antes de demandar");
   });
+
+  it("con mensaje_empatico, el texto empieza por esa frase y luego sigue como hoy", () => {
+    const base = ruta("arriendo_vivienda");
+    const frase = "Le creemos. Usted no tiene la culpa.";
+    const texto = textoParaLeer({ ...base, mensaje_empatico: frase });
+    expect(texto.startsWith(`${frase}\n`)).toBe(true);
+    expect(texto.slice(frase.length + 1)).toBe(textoParaLeer(base));
+  });
+
+  it("sin mensaje_empatico, el texto es el de siempre", () => {
+    expect(textoParaLeer(ruta("arriendo_vivienda")).startsWith("Vaya a: ")).toBe(true);
+  });
 });
