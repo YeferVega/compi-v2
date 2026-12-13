@@ -74,8 +74,16 @@ describe("calificar", () => {
     expect(c.rutaOk).toBe(true);
   });
 
+  it("acierta la puerta esperada si la tarjeta la muestra como alternativa, aunque la principal sea otra", () => {
+    const juezPaz = caso({ ruta_esperada: "deuda_me_deben", puerta_esperada: "juez_paz" });
+    const mostradas = ["centro_conciliacion", "conciliador_equidad", "juez_paz", "juez"];
+    const c = calificar(juezPaz, obtenido({ rutaId: "deuda_me_deben", puerta: "centro_conciliacion" }), mostradas);
+    expect(c.puertaOk).toBe(true);
+    expect(calificar(juezPaz, obtenido({ rutaId: "deuda_me_deben", puerta: "centro_conciliacion" }), ["centro_conciliacion"]).puertaOk).toBe(false);
+  });
+
   it("falla la puerta fuera de las aceptadas", () => {
-    expect(calificar(caso(), obtenido({ puerta: "sic" }), aceptadas).puertaOk).toBe(false);
+    expect(calificar(caso(), obtenido({ puerta: "sic", rutaId: "consumidor_garantia" }), ["sic"]).puertaOk).toBe(false);
   });
 
   it("falla la ruta si el id no coincide aunque la puerta sirva", () => {
@@ -106,7 +114,7 @@ describe("calificar", () => {
 
 function califs(): Calificacion[] {
   const a = calificar(caso(), obtenido({ ms: 100 }), ["centro_conciliacion"]);
-  const b = calificar(caso({ caso: "dos" }), obtenido({ puerta: "sic", rutaId: "consumidor_garantia", ms: 300 }), ["centro_conciliacion"]);
+  const b = calificar(caso({ caso: "dos" }), obtenido({ puerta: "sic", rutaId: "consumidor_garantia", ms: 300 }), ["sic"]);
   const u = calificar(
     caso({ caso: "tres", urgente: true, ruta_esperada: "violencia_familiar", puerta_esperada: "comisaria" }),
     obtenido({ rutaId: "violencia_familiar", puerta: "comisaria", urgente: true, ms: 200 }),
@@ -186,7 +194,7 @@ describe("aMarkdown", () => {
   });
 
   it("escapa barras verticales del texto del caso", () => {
-    const c = calificar(caso({ caso: "a | b" }), obtenido({ puerta: "sic" }), ["centro_conciliacion"]);
+    const c = calificar(caso({ caso: "a | b" }), obtenido({ puerta: "sic" }), ["sic"]);
     expect(aMarkdown(resumir([c]), matrizConfusion([c]), [c])).toContain("a \\| b");
   });
 });

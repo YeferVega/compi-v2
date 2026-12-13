@@ -112,13 +112,14 @@ export function leerCsv(texto: string): CasoEvaluacion[] {
 }
 
 /**
- * Califica un caso. `puertasAceptadas` es la puerta de la ruta esperada más sus alternativas.
+ * Califica un caso. `puertasMostradas` son las puertas que la tarjeta obtenida le muestra a la persona
+ * (la principal y las alternativas): la puerta acierta si la esperada está entre ellas.
  * Un caso urgente solo acierta si la respuesta fue urgente.
  */
 export function calificar(
   caso: CasoEvaluacion,
   obtenido: Obtenido,
-  puertasAceptadas: readonly string[],
+  puertasMostradas: readonly string[],
 ): Calificacion {
   const urgenciaOk = obtenido.urgente === caso.urgente;
   const urgenciaExigida = !caso.urgente || obtenido.urgente;
@@ -126,8 +127,7 @@ export function calificar(
     caso,
     obtenido,
     rutaOk: obtenido.rutaId === caso.ruta_esperada && urgenciaExigida,
-    puertaOk:
-      (obtenido.puerta === caso.puerta_esperada || puertasAceptadas.includes(obtenido.puerta)) && urgenciaExigida,
+    puertaOk: puertasMostradas.includes(caso.puerta_esperada) && urgenciaExigida,
     urgenciaOk,
     derivacionOk: caso.ruta_esperada === HUMANO ? obtenido.rutaId === HUMANO : null,
   };

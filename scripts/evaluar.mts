@@ -14,6 +14,11 @@ import {
 const MAX_PREGUNTAS = 2;
 const MAX_REINTENTOS_429 = 3;
 const ESPERA_429_MS = 20_000;
+/**
+ * La API admite 15 orientaciones por minuto por IP; pasado el límite responde por palabras clave
+ * (modo "respaldo") sin avisar con 429. Se espacian las llamadas para medir siempre a Claude.
+ */
+const PAUSA_ENTRE_LLAMADAS_MS = 4_500;
 
 const [base = "http://localhost:3000", archivo = "evaluacion/casos.csv"] = process.argv.slice(2);
 const salida = (texto: string) => process.stdout.write(`${texto}\n`);
@@ -22,17 +27,18 @@ const Respuesta = z.union([
   z.object({ tipo: z.literal("pregunta"), pregunta: z.string() }),
   z.object({
     tipo: z.literal("ruta"),
-    ruta: z.object({ id: z.string(), puerta: z.string() }),
+    ruta: z.object({ id: z.string(), puerta: z.string(), puertas_alternativas: z.array(z.string()).default([]) }),
     urgente: z.boolean(),
+    modo: z.string().optional(),
   }),
 ]);
 
-const RutasMatriz = z.array(z.object({ id: z.string(), puerta: z.string(), puertas_alternativas: z.array(z.string()) }));
 
 /** Una llamada a la API. La espera por límite de consultas (429) no cuenta en el tiempo. */
 async function llamar(cuerpo: unknown): Promise<{ datos: z.infer<typeof Respuesta>; ms: number }> {
   let ms = 0;
   for (let reintento = 0; ; reintento++) {
+    await esperar(PAUSA_ENTRE_LLAMADAS_MS);
     const inicio = performance.now();
     const res = await fetch(new URL("/api/orientar", base), {
       method: "POST",
@@ -53,7 +59,9 @@ async function llamar(cuerpo: unknown): Promise<{ datos: z.infer<typeof Respuest
   }
 }
 
-async function evaluar(caso: CasoEvaluacion, aceptadas: readonly string[]): Promise<Calificacion> {
+let sinClaude = 0;
+
+async function evaluar(caso: CasoEvaluacion): Promise<Calificacion> {
   const respuestas: { pregunta: string; respuesta: string }[] = [];
   let total = 0;
   for (;;) {
@@ -67,7 +75,9 @@ async function evaluar(caso: CasoEvaluacion, aceptadas: readonly string[]): Prom
         ms: total,
         preguntas: respuestas.length,
       };
-      return calificar(caso, obtenido, aceptadas);
+      if (datos.modo !== undefined && datos.modo !== "ia") sinClaude++;
+      // Puertas que la tarjeta le muestra a la persona: la principal y las alternativas.
+      return calificar(caso, obtenido, [datos.ruta.puerta, ...datos.ruta.puertas_alternativas]);
     }
     if (respuestas.length >= MAX_PREGUNTAS) throw new Error("La API siguió preguntando después de 2 respuestas");
     respuestas.push({ pregunta: datos.pregunta, respuesta: caso.respuesta_si_pregunta || "No sé" });
@@ -75,17 +85,14 @@ async function evaluar(caso: CasoEvaluacion, aceptadas: readonly string[]): Prom
 }
 
 const casos = leerCsv(await readFile(archivo, "utf8"));
-const rutas = RutasMatriz.parse(JSON.parse(await readFile("src/data/rutas.json", "utf8")));
 if (!casos.length) throw new Error("Sin casos para evaluar");
 salida(`Evaluando ${casos.length} casos contra ${base}`);
 
 const califs: Calificacion[] = [];
 let errores = 0;
 for (const [n, caso] of casos.entries()) {
-  const ruta = rutas.find((r) => r.id === caso.ruta_esperada);
-  const aceptadas = [caso.puerta_esperada, ...(ruta?.puertas_alternativas ?? [])];
   try {
-    const c = await evaluar(caso, aceptadas);
+    const c = await evaluar(caso);
     califs.push(c);
     salida(`${n + 1}. ${c.rutaOk && c.puertaOk && c.urgenciaOk ? "OK" : "FALLA"} · ${c.obtenido.rutaId} · ${Math.round(c.obtenido.ms)} ms`);
   } catch (e) {
@@ -107,5 +114,7 @@ Urgencias: ${p(resumen.urgencias)}
 Derivaciones: ${p(resumen.derivaciones)}
 Tiempo medio: ${Math.round(resumen.tiempoMedioMs)} ms · p95: ${Math.round(resumen.p95Ms)} ms
 Errores: ${errores}
+Respuestas sin Claude (palabras clave): ${sinClaude}
 Informe: evaluacion/resultados.md`);
-if (errores || resumen.urgencias.aciertos !== resumen.urgencias.total) process.exitCode = 1;
+if (sinClaude) salida("AVISO: hubo respuestas sin Claude; el resultado no mide a la IA.");
+if (errores || sinClaude || resumen.urgencias.aciertos !== resumen.urgencias.total) process.exitCode = 1;
