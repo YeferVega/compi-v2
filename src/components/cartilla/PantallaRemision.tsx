@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import { AVISO_DERIVACION, AVISO_ORIENTACION, HABLA_CON_PERSONA } from "@/components/contenido-fijo";
 import { PorQueCamino } from "./PorQueCamino";
+import { SitiosCercanos } from "./SitiosCercanos";
 import { BotonLeer } from "./BotonLeer";
 import { GuardarRuta } from "./GuardarRuta";
 import { Pictograma } from "./Pictograma";
@@ -55,6 +56,8 @@ export function PantallaRemision({ tituloRef, respuesta }: PantallaRemisionProps
           </>
         )}
       </section>
+
+      <SitiosCercanos tipos={ruta.sitios} />
 
       <p className="mt-6 text-suave">{AVISO_ORIENTACION}</p>
       <GuardarRuta ruta={ruta} />

@@ -163,7 +163,7 @@ function Formulario({ plantilla }: { readonly plantilla: Plantilla }) {
             />
             <span>{T.entiendo}</span>
           </label>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button type="button" disabled={!entiendo} onClick={() => void copiar()} className={claseBoton({ variante: "contorno" })}>
               {T.copiar}
             </button>

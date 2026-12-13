@@ -23,6 +23,8 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
   const dictado = useDictado(alTerminar);
   const [estado, setEstado] = useState<EstadoGrabacion>("listo");
   const [error, setError] = useState<string | null>(null);
+  /** El navegador negó el micrófono (la persona lo bloqueó): se muestran pasos para permitirlo. */
+  const [bloqueado, setBloqueado] = useState(false);
   const [servidorSinVoz, setServidorSinVoz] = useState(false);
   const grabador = useRef<MediaRecorder | null>(null);
   const tope = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -71,6 +73,7 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
 
   const iniciar = useCallback(async () => {
     setError(null);
+    setBloqueado(false);
     if (!puedeGrabar) {
       if (dictado.disponible) dictado.iniciar();
       else setError("Su teléfono no permite grabar aquí. Use el micrófono del teclado.");
@@ -91,8 +94,9 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
       g.start();
       setEstado("grabando");
       tope.current = setTimeout(detener, MAX_MS);
-    } catch {
-      setError("Para hablar, permita el uso del micrófono.");
+    } catch (e) {
+      if (e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError")) setBloqueado(true);
+      else setError("Para hablar, permita el uso del micrófono.");
       setEstado("listo");
     }
   }, [puedeGrabar, dictado, enviar, detener]);
@@ -117,6 +121,7 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
     disponible: puedeGrabar || dictado.disponible,
     estado: dictado.escuchando ? ("grabando" as const) : estado,
     error: error ?? dictado.error,
+    bloqueado,
     iniciar,
     detener,
   };

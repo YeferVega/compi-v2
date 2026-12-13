@@ -50,6 +50,19 @@ export const AVISO_VOZ = {
     "Para pasar su voz a texto, la enviamos a OpenAI o al servicio de voz de su teléfono (Google o Apple). Compi no guarda su voz ni lo que cuenta. No diga nombres, cédulas ni direcciones. Puede escribir su caso si lo prefiere.",
   aceptar: "Entiendo, quiero hablar",
   rechazar: "Prefiero escribir",
+  /** Va después del texto legal: anticipa la ventana del navegador, que Compi no puede cambiar. */
+  permitir: "Después, su teléfono le va a preguntar si deja usar el micrófono. Toque «Permitir».",
+} as const;
+
+/** Si la persona bloqueó el micrófono: pasos para volver a permitirlo, o escribir. */
+export const MICROFONO_BLOQUEADO = {
+  titulo: "El micrófono está bloqueado",
+  intro: "Para hablar, permita el uso del micrófono.",
+  pasos: [
+    "Toque el candado que está junto a la dirección de la página.",
+    "Busque «Micrófono» y elija «Permitir».",
+    "Vuelva a tocar «Hablar».",
+  ],
 } as const;
 
 /**

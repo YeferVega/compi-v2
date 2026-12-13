@@ -7,6 +7,7 @@ import { NAVEGAR_SEGURO, URGENTE } from "@/components/contenido-fijo";
 import { claseBoton } from "./boton";
 import { Desplegable } from "./Desplegable";
 import { PorQueCamino } from "./PorQueCamino";
+import { SitiosCercanos } from "./SitiosCercanos";
 import { ListaDePasos, type RespuestaRuta } from "./PantallaTarjeta";
 import { Pictograma } from "./Pictograma";
 import { Rotulo } from "./Rotulo";
@@ -78,6 +79,8 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
           </>
         )}
       </section>
+
+      <SitiosCercanos tipos={ruta.sitios} />
 
       <div className="mt-6 border-b-2 border-tinta">
         <Desplegable titulo={NAVEGAR_SEGURO.titulo} pictograma="candado">

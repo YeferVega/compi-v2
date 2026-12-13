@@ -53,3 +53,21 @@ describe.each([
     expect(screen.getByText(FRASES[0]!)).toBeTruthy();
   });
 });
+
+describe.each([
+  ["la tarjeta", respuestaRuta({ ruta: { sitios: ["casa_justicia"] } })],
+  ["la remisión", respuestaRuta({ derivado: true, ruta: { id: "orientacion_humana", sitios: ["casa_justicia"] } })],
+  ["la urgencia", respuestaRuta({ urgente: true, ruta: { id: "violencia_familiar", urgente: true, sitios: ["comisaria_familia"] } })],
+])("¿Dónde queda? en %s", (_n, r) => {
+  it("ofrece buscar la sede sin pedir la ubicación hasta que la persona toque el botón", async () => {
+    const geo = vi.fn();
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition: geo }, configurable: true });
+    const u = userEvent.setup();
+    siguientes.push(() => new Response(JSON.stringify(r), { status: 200 }));
+    render(<Orientador />);
+    await u.click(screen.getByRole("button", { name: /Me deben plata/ }));
+    expect(await screen.findByRole("heading", { name: "¿Dónde queda?" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Usar mi ubicación/ })).toBeTruthy();
+    expect(geo).not.toHaveBeenCalled();
+  });
+});

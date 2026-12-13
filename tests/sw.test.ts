@@ -49,6 +49,12 @@ describe("service worker (R6)", () => {
     }
   });
 
+  it("el directorio público de sedes se guarda para verlo sin señal (red primero: se actualiza con señal)", () => {
+    expect(pedir("/datos/sitios.json").respondio).toBe(true);
+    const fuente = readFileSync("public/sw.js", "utf8");
+    expect(fuente).toMatch(/RED_PRIMERO = \[[^\]]*"\/datos\/sitios\.json"/);
+  });
+
   it("una ruta cualquiera (que podría llevar un caso) no se guarda", () => {
     expect(pedir("/caso/123").respondio).toBe(false);
   });

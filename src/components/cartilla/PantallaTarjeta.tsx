@@ -9,6 +9,7 @@ import { claseBoton } from "./boton";
 import { GuardarRuta } from "./GuardarRuta";
 import { Desplegable } from "./Desplegable";
 import { PorQueCamino } from "./PorQueCamino";
+import { SitiosCercanos } from "./SitiosCercanos";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
 import { Redactor } from "./Redactor";
@@ -143,6 +144,8 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas, onReinicia
           </>
         )}
       </section>
+
+      <SitiosCercanos tipos={ruta.sitios} />
 
       <Redactor ruta={ruta} />
 

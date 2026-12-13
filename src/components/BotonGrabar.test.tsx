@@ -152,8 +152,19 @@ describe("BotonGrabar: fallos (CA57)", () => {
     expect((screen.getByLabelText("relato") as HTMLTextAreaElement).value).toBe("MI-TEXTO-ESCRITO");
   });
 
-  it("permiso denegado: 'Para hablar, permita el uso del micrófono.'", async () => {
+  it("permiso denegado: 'Para hablar, permita el uso del micrófono.' y los pasos para permitirlo", async () => {
     getUserMedia.mockRejectedValue(new DOMException("no", "NotAllowedError"));
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    const alerta = await screen.findByRole("alert");
+    expect(alerta.textContent).toContain("Para hablar, permita el uso del micrófono.");
+    expect(alerta.querySelectorAll("ol li")).toHaveLength(3);
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
+  it("otro fallo del micrófono (no es un bloqueo) sigue mostrando solo el mensaje corto", async () => {
+    getUserMedia.mockRejectedValue(new DOMException("sin micrófono", "NotFoundError"));
     const u = userEvent.setup();
     render(<Arnes />);
     await u.click(hablar());
@@ -186,5 +197,53 @@ describe("BotonGrabar: fallos (CA57)", () => {
     render(<Arnes />);
     expect(screen.queryByRole("button", { name: /hablar/i })).toBeNull();
     expect(screen.getByText(/micrófono del teclado/)).toBeTruthy();
+  });
+});
+
+describe("BotonGrabar: aviso visible y permiso del micrófono", () => {
+  it("el aviso es una ventana encima de todo (dialog modal) y explica que hay que tocar 'Permitir'", async () => {
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    const ventana = await screen.findByRole("dialog", { name: "Antes de hablar" });
+    expect(ventana.getAttribute("aria-modal")).toBe("true");
+    expect(ventana.textContent).toContain("Permitir");
+  });
+
+  it("con Tab el foco da la vuelta dentro del aviso y no se escapa a la página de atrás", async () => {
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    const ventana = await screen.findByRole("dialog", { name: "Antes de hablar" });
+    for (let i = 0; i < 5; i++) {
+      await u.tab();
+      expect(ventana.contains(document.activeElement)).toBe(true);
+    }
+    await u.tab({ shift: true });
+    expect(ventana.contains(document.activeElement)).toBe(true);
+  });
+
+  it("Esc cierra el aviso sin grabar y devuelve el foco al campo de texto", async () => {
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    await screen.findByRole("dialog", { name: "Antes de hablar" });
+    await u.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("si la persona bloqueó el micrófono, aparece un aviso destacado con los pasos para permitirlo", async () => {
+    almacen.setItem(CLAVE_AVISO, "1");
+    getUserMedia.mockRejectedValue(new DOMException("bloqueado", "NotAllowedError"));
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    const alerta = await screen.findByRole("alert");
+    expect(alerta.textContent).toContain("El micrófono está bloqueado");
+    expect(alerta.textContent).toContain("Permitir");
+    await u.click(screen.getByRole("button", { name: "Prefiero escribir" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
   });
 });

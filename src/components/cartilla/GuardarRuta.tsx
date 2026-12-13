@@ -99,7 +99,7 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
       <h2 id="guardar-titulo" className="font-extrabold">
         {discreto ? TITULO_DISCRETO : "Llévese su ruta"}
       </h2>
-      <div className="mt-3 flex flex-col gap-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {boton("copiar", discreto ? "Copiar datos de contacto" : "Copiar enlace", "copiar")}
         {!discreto && boton("qr", "Ver código QR", "qr")}
         {!discreto && boton("imprimir", "Imprimir o guardar en PDF", "imprimir")}

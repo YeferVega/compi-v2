@@ -62,7 +62,10 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [x] **T6.14** `Alto` Redactor sin IA: 3 plantillas (derecho de petición, reclamo por garantía, solicitud de conciliación), aviso en 3 momentos, datos solo en el teléfono, archivo `documento.txt` (`encargos/redactor.md`). Plantillas con `validada: false` hasta revisión jurídica.
 - [ ] **T6.2** `Alto` Asistente (`/api/asistente`).
 - [ ] **T6.3** `Alto` Redactor con IA (`/api/redactar`): la primera versión, sin IA, es T6.14.
-- [ ] **T6.4** `Medio` Sitios cercanos. · **T6.5** `Bajo` Compartir por WhatsApp (hecho dentro de T6.11).
+- [x] **T6.4** `Alto` Sitios cercanos ("¿Dónde queda?"): ubicación solo en el teléfono o listas de departamento y municipio, directorio de datos.gov.co (`features/lugares-y-ux.md`). *Hecho:* 1.396 sedes; auditorías APROBADO CON OBSERVACIONES, corregidas. Falta probar con ubicación real en un teléfono. · **T6.5** `Bajo` Compartir por WhatsApp (hecho dentro de T6.11).
+- [x] **T6.15** `Medio` Aviso del micrófono como ventana modal y pasos si el micrófono está bloqueado (`features/lugares-y-ux.md`).
+- [x] **T6.16** `Bajo` Botones que se acomodan del celular al monitor (`features/lugares-y-ux.md`).
+- [x] **T6.17** `Medio` "¿Por qué este camino?": explicación fija por ruta, en revisión jurídica (`features/lugares-y-ux.md`).
 - [ ] **T6.6** Correcciones y características que salgan de la revisión punto por punto contra `docs/plan-software.pdf`.
 
 ## Fase 7: precisión, protección y despliegue (`features/despliegue.md`)

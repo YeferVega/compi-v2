@@ -167,3 +167,12 @@ describe("GuardarRuta: íconos que dicen lo que hace cada botón", () => {
     expect(icono("Enviar por WhatsApp")).toBe("enviar");
   });
 });
+
+describe("GuardarRuta: botones que se acomodan a la pantalla", () => {
+  it("en el celular van uno debajo del otro y desde tablet en dos columnas", () => {
+    render(<GuardarRuta ruta={ruta} />);
+    const grupo = screen.getByRole("button", { name: "Copiar enlace" }).parentElement;
+    expect(grupo?.className).toMatch(/\bgrid-cols-1\b/);
+    expect(grupo?.className).toMatch(/\bsm:grid-cols-2\b/);
+  });
+});

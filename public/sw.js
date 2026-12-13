@@ -7,7 +7,10 @@ const NUNCA_GUARDAR = ["/api/orientar", "/api/transcribir", "/api/voz", "/api/fa
 
 // Estructura de la app que sí se guarda: la página, sus archivos de Next, íconos y manifest.
 const PREFIJOS_ESTATICOS = ["/_next/static/", "/icono-"];
-const EXACTAS = ["/", "/manifest.webmanifest"];
+const EXACTAS = ["/", "/manifest.webmanifest", "/datos/sitios.json"];
+// Se piden a la red primero (siempre frescos con señal) y se sirven de la caché sin señal.
+// El directorio de sedes es público: no lleva nada de la persona.
+const RED_PRIMERO = ["/", "/datos/sitios.json"];
 
 function esApi(ruta) {
   return ruta === "/api" || ruta.startsWith("/api/") || NUNCA_GUARDAR.some((r) => ruta === r || ruta.startsWith(r + "/"));
@@ -44,7 +47,7 @@ self.addEventListener("fetch", (evento) => {
   if (!seGuarda(url.pathname)) return;
 
   // Red primero para la página (siempre fresca con señal); caché si no hay red. Archivos con hash: caché primero.
-  const esPagina = peticion.mode === "navigate" || url.pathname === "/";
+  const esPagina = peticion.mode === "navigate" || RED_PRIMERO.includes(url.pathname);
   evento.respondWith(
     esPagina
       ? fetch(peticion)
@@ -55,7 +58,11 @@ self.addEventListener("fetch", (evento) => {
             }
             return r;
           })
-          .catch(() => caches.match(peticion).then((r) => r ?? caches.match("/")))
+          .catch(() =>
+            caches
+              .match(peticion)
+              .then((r) => r ?? (url.pathname === "/datos/sitios.json" ? Response.error() : caches.match("/"))),
+          )
       : caches.match(peticion).then(
           (r) =>
             r ??

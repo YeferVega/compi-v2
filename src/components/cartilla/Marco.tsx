@@ -17,7 +17,8 @@ interface MarcoProps {
   readonly discreto?: boolean;
 }
 
-const COLUMNA = "mx-auto w-full max-w-xl px-5";
+/** En monitores grandes la columna crece un poco, sin pasar de una línea cómoda de leer. */
+const COLUMNA = "mx-auto w-full max-w-xl px-5 lg:max-w-2xl";
 /** Si la franja y el pie juntos ocupan más que esto de la pantalla, dejan de estar fijos. */
 const FRACCION_MAXIMA_FIJOS = 0.45;
 /** Clave de la versión anterior, que guardaba las preferencias en el teléfono. Se borra al cargar. */
