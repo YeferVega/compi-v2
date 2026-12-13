@@ -44,6 +44,26 @@ describe("conLimite", () => {
     expect((await limitado(peticion({ "x-real-ip": "1.1.1.1" }))).status).toBe(200);
   });
 
+  it("la instancia llena responde 429 sin gastar el cupo de la IP y registra 'concurrencia'", async () => {
+    const pendientes: Array<() => void> = [];
+    const handler = vi.fn(() => new Promise<Response>((r) => pendientes.push(() => r(Response.json({})))));
+    const log = vi.fn();
+    const limitado = conLimite(handler, {
+      limitador: crearLimitador({ max: 2, ventanaMs: 60_000, maxClaves: 10 }, () => 0),
+      maxConcurrentes: 1,
+      log,
+    });
+    const primera = limitado(peticion({ "x-real-ip": "1.1.1.1" }));
+    expect((await limitado(peticion({ "x-real-ip": "1.1.1.1" }))).status).toBe(429);
+    expect(log).toHaveBeenCalledWith("[limite] concurrencia");
+    pendientes[0]?.();
+    await primera;
+    // La segunda llamada permitida de la IP sigue disponible: el rechazo por concurrencia no la gastó.
+    const segunda = limitado(peticion({ "x-real-ip": "1.1.1.1" }));
+    pendientes[1]?.();
+    expect((await segunda).status).toBe(200);
+  });
+
   it("CA62: con 4 en curso, la 5.ª simultánea → 429; al terminar una (o fallar) se libera el cupo", async () => {
     const liberar: Array<() => void> = [];
     const handler = vi.fn(

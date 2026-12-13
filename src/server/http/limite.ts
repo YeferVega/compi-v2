@@ -2,7 +2,11 @@ import "server-only";
 import { crearLimitador, type Limitador } from "@/domain/limite";
 import { errorJson } from "@/server/errores";
 
-/** IP del cliente según la plataforma; sin cabecera, una clave común para todos los anónimos. */
+/**
+ * IP del cliente según la plataforma; sin cabecera, una clave común para todos los anónimos.
+ * Solo es confiable detrás de Vercel, que reescribe `x-real-ip` y `x-forwarded-for`: en otro
+ * hosting un cliente podría inventarlas y evadir el límite.
+ */
 export function claveIp(request: Request): string {
   const real = request.headers.get("x-real-ip")?.trim();
   if (real) return real;
@@ -36,14 +40,15 @@ export function conLimite(
 ): (request: Request) => Promise<Response> {
   let enCurso = 0;
   return async function limitado(request) {
+    // Primero la instancia llena: ese rechazo no debe gastar el cupo de la IP.
+    if (maxConcurrentes !== undefined && enCurso >= maxConcurrentes) {
+      log("[limite] concurrencia");
+      return demasiadas(REINTENTO_CONCURRENCIA_S);
+    }
     const resultado = limitador.intentar(claveIp(request));
     if (!resultado.permitido) {
       log("[limite] limite_ip");
       return demasiadas(resultado.reintentarEnMs / 1000);
-    }
-    if (maxConcurrentes !== undefined && enCurso >= maxConcurrentes) {
-      log("[limite] limite_ip");
-      return demasiadas(REINTENTO_CONCURRENCIA_S);
     }
     enCurso += 1;
     try {
