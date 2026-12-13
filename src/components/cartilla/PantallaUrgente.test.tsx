@@ -107,3 +107,15 @@ describe("Pantalla urgente: salida y reinicio", () => {
     expect(telefonos).toEqual(["tel:123", "tel:155"]);
   });
 });
+
+describe("Pantalla urgente: guardar solo los datos de contacto (modo discreto)", () => {
+  it("ofrece 'Datos de contacto' sin enlace, QR ni impresión, y el 123 sigue de primero", async () => {
+    await aLaUrgencia(respuestaRuta({ urgente: true, ruta: { id: "violencia_familiar", urgente: true } }));
+    await screen.findByRole("button", { name: "Copiar datos de contacto" });
+    expect(screen.getByRole("button", { name: "Enviar por WhatsApp" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /imprimir/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /enlace/i })).toBeNull();
+    expect(screen.queryByRole("img", { name: /qr/i })).toBeNull();
+    expect(screen.getByRole("main").querySelector("a, button")?.getAttribute("href")).toBe("tel:123");
+  });
+});

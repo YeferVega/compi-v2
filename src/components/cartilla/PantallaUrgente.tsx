@@ -1,6 +1,7 @@
 "use client";
 
 import { BotonLeer } from "./BotonLeer";
+import { GuardarRuta } from "./GuardarRuta";
 import type { RefObject } from "react";
 import { NAVEGAR_SEGURO, URGENTE } from "@/components/contenido-fijo";
 import { claseBoton } from "./boton";
@@ -57,6 +58,9 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
           </li>
         ))}
       </ul>
+
+      {/* Solo los datos de contacto: sin enlace, QR ni impresión que delaten el tema (R6). */}
+      <GuardarRuta ruta={ruta} discreto />
 
       <section className="mt-7 rounded-md border-2 border-tinta p-4">
         <Rotulo pictograma="comisaria">{ruta.autoridad}</Rotulo>
