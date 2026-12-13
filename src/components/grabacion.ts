@@ -10,12 +10,15 @@ export function elegirMimeGrabacion(soporta: (mime: string) => boolean): string 
 export type ResultadoTranscripcion =
   | { readonly tipo: "texto"; readonly texto: string }
   | { readonly tipo: "sin_servidor" }
+  /** 429: se pasó el límite de peticiones; no se reintenta, se pasa al teclado. */
+  | { readonly tipo: "limite" }
   | { readonly tipo: "error"; readonly mensaje: string };
 
 const MENSAJE_GENERICO = "No pudimos pasar su voz a texto. Intente de nuevo o escriba su caso.";
 
 export function interpretarTranscripcion(status: number, cuerpo: unknown): ResultadoTranscripcion {
   if (status === 501) return { tipo: "sin_servidor" };
+  if (status === 429) return { tipo: "limite" };
   const datos = (cuerpo ?? {}) as { texto?: unknown; error?: unknown };
   if (status === 200 && typeof datos.texto === "string" && datos.texto.trim()) {
     return { tipo: "texto", texto: datos.texto };

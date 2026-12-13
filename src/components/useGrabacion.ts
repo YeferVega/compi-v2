@@ -9,6 +9,8 @@ const sinSuscripcion = () => () => {};
 /** Tope de una grabación: el servidor acepta unos 60 s (5 MB). */
 const MAX_MS = 60_000;
 
+const MENSAJE_LIMITE = "Hay muchas consultas ahora. Escriba su caso o use el micrófono del teclado.";
+
 export type EstadoGrabacion = "listo" | "grabando" | "transcribiendo";
 
 /**
@@ -16,7 +18,7 @@ export type EstadoGrabacion = "listo" | "grabando" | "transcribiendo";
  * Si el servidor no tiene voz (501) o el navegador no puede grabar, usa el dictado
  * del navegador (Web Speech); si tampoco hay, la persona escribe o usa el teclado.
  */
-export function useGrabacion(alTerminar: (texto: string) => void) {
+export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTeclado?: () => void) {
   const dictado = useDictado(alTerminar);
   const [estado, setEstado] = useState<EstadoGrabacion>("listo");
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +46,10 @@ export function useGrabacion(alTerminar: (texto: string) => void) {
         else if (resultado.tipo === "sin_servidor") {
           setServidorSinVoz(true);
           setError(dictado.disponible ? "Toque de nuevo el micrófono para dictar." : "Escriba su caso o use el micrófono del teclado.");
+        } else if (resultado.tipo === "limite") {
+          // Sin reintento automático: la persona sigue por escrito.
+          setError(MENSAJE_LIMITE);
+          alPasarAlTeclado?.();
         } else setError(resultado.mensaje);
       } catch {
         setError("Sin conexión. Intente de nuevo o escriba su caso.");
@@ -51,7 +57,7 @@ export function useGrabacion(alTerminar: (texto: string) => void) {
         setEstado("listo");
       }
     },
-    [alTerminar, dictado.disponible],
+    [alTerminar, alPasarAlTeclado, dictado.disponible],
   );
 
   const detener = useCallback(() => {
@@ -87,7 +93,12 @@ export function useGrabacion(alTerminar: (texto: string) => void) {
     }
   }, [puedeGrabar, dictado, enviar, detener]);
 
-  useEffect(() => () => detener(), [detener]);
+  // Solo al desmontar: `detener` cambia en cada render y cortaría la grabación recién iniciada.
+  const detenerAlSalir = useRef(detener);
+  useEffect(() => {
+    detenerAlSalir.current = detener;
+  });
+  useEffect(() => () => detenerAlSalir.current(), []);
 
   return {
     disponible: puedeGrabar || dictado.disponible,

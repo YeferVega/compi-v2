@@ -73,11 +73,11 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - **CA59b (red y foco)** DADO que `fetch` rechaza ENTONCES aparece `role="alert"` "No hay conexión…", el texto se conserva y el botón se reactiva. DADO cualquier cambio de pantalla ENTONCES `document.activeElement` es el `h2` nuevo.
 
 ## Pasos (TDD: rojo → verde; `tsc`, `lint`, `test` y `build` en cada corte)
-- [ ] 1. A: instalar las dependencias de prueba y una prueba de humo en `jsdom`. Rojo/verde de `preferencias.test.ts` (límites de letra −1, 0, 3 y 4, JSON corrupto, almacenamiento que lanza) y `BarraAccesibilidad.test.tsx` (`aria-pressed`, A− desactivado en 0, anuncio de estado).
-- [ ] 2. B: `orientador-estado.test.ts` (transiciones, `n` viejo ignorado, tope de 2, esquema inválido) → reducer.
-- [ ] 3. B: `TarjetaRuta.test.tsx` (CA53, CA54, CA56, CA58, y la parte de FAQ de CA59) → tarjeta + `useLeerRuta`.
-- [ ] 4. B: `Orientador.test.tsx` (CA55, CA59, CA59b) → Orientador + `page.tsx`.
-- [ ] 5. C: `aviso-voz.test.ts` (CA52) y `BotonGrabar.test.tsx` (CA50, CA51, CA57) → aviso + botón.
+- [x] 1. A (hecho; dependencias y setup ya estaban instalados): una prueba de humo en `jsdom` y una prueba de humo en `jsdom`. Rojo/verde de `preferencias.test.ts` (límites de letra −1, 0, 3 y 4, JSON corrupto, almacenamiento que lanza) y `BarraAccesibilidad.test.tsx` (`aria-pressed`, A− desactivado en 0, anuncio de estado).
+- [x] 2. B: `orientador-estado.test.ts` (transiciones, `n` viejo ignorado, tope de 2, esquema inválido) → reducer.
+- [x] 3. B: `TarjetaRuta.test.tsx` (CA53, CA54, CA56, CA58, y la parte de FAQ de CA59) → tarjeta + `useLeerRuta`.
+- [x] 4. B: `Orientador.test.tsx` (CA55, CA59, CA59b) → Orientador + `page.tsx`.
+- [x] 5. C: `aviso-voz.test.ts` (CA52) y `BotonGrabar.test.tsx` (CA50, CA51, CA57) → aviso + botón.
 - [ ] 6. Verificación manual en móviles (abajo). Después, `qa-auditor` + `security-reviewer` y actualizar `tasks.md`.
 
 ## Verificación en móviles reales (manual, sobre HTTPS)
@@ -88,7 +88,7 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - [ ] Letra en nivel 3 y zoom al 200 % sin scroll horizontal; modo noche; navegación solo con teclado o switch, con el foco visible.
 - [ ] Sin clave de OpenAI: 501 → dictado o teclado. **Pendiente de la Fase 2:** el 403 `model_not_found` de transcripción.
 
-## T5.2 (Medio, breve): legibilidad (R12)
+## T5.2 (Medio, breve): legibilidad (R12) - hecho; el informe da 9 textos en verde y se agregó la barrera `rutas-legibilidad.test.ts`
 - Portar `legibilidad.ts` a `src/domain/legibilidad.ts` (+test): conteo de sílabas ("que", "guía", "país", cifras), separación en oraciones e INFLESZ sobre un texto de referencia calculado a mano.
 - `scripts/legibilidad.mts` (cambiar en `package.json` `node` por `tsx`): mide cada ruta (`autoridad`, `por_que`, `pasos`, `documentos`, `conciliacion_texto`, `alternativas`, `costo`; sin las citas de normas), las plantillas (cuando existan en T5.4) y el aviso de voz. Imprime los hallazgos y sale con código 1 si algo incumple.
 - **CA59c (R12)** DADO un texto con una oración de 26 palabras ENTONCES no cumple; con 25 palabras, sí cumple (de 16 a 25 es solo advertencia). DADO un INFLESZ de 64,9 ENTONCES no cumple; con 65,0, sí cumple.
@@ -100,3 +100,7 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - 2026-12-12 No se muestra el `resumen` del modelo — el texto libre del modelo en la tarjeta va contra R1. **Requiere decisión del usuario.**
 - 2026-12-12 Banda de urgencia (123 / Línea 155) como constante en `contenido-fijo.ts`, revisada por el abogado — es la línea nacional y vale para cualquier ruta urgente, incluida `orientacion_humana`. **Requiere decisión del usuario.**
 - 2026-12-12 La Fase 5 no crea `FaqRelacionadas.tsx`; usa una propiedad para el hueco — así hay un solo escritor por archivo.
+- 2026-12-12 Node 26 define un `localStorage` experimental que tapa el de jsdom (sin `--localstorage-file` no funciona): las pruebas inyectan `tests/almacen-falso.ts` con `vi.stubGlobal`. Sin `jest-dom`, las aserciones usan propiedades nativas del DOM.
+- 2026-12-12 `Orientador` recibe `relacionadas?: (consulta) => ReactNode` (render-prop) y `page.tsx` deja el TODO de integración Fase 4; la regla "sin FAQ con urgente/derivado" vive en `consulta-relacionadas.ts` (probada). La tarjeta no repite las frases fijas de conciliación del prototipo: solo `conciliacion_texto` y `alternativas` de la ruta (R1). El estado usa `peticion` (null = no carga) en vez de `cargando` booleano.
+- 2026-12-12 Corrección en `useGrabacion`: el efecto de limpieza dependía de `detener` (nuevo en cada render) y cortaba la grabación recién iniciada; ahora solo actúa al desmontar. Lo destapó `BotonGrabar.test.tsx`. El estado de voz (Grabando…, Pasando su voz a texto…) se une a "Buscando a dónde ir…" en una sola región `role="status"` del Orientador.
+- 2026-12-12 T5.2: el informe actual no encuentra incumplimientos, por eso la barrera `rutas-legibilidad.test.ts` entra de una vez. Se corrigió el conteo de sílabas de "guía" (la u de "gu" antes de í/é no suena). Las plantillas se suman al informe en T5.4.

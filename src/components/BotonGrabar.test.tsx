@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CLAVE_AVISO } from "@/components/aviso-voz";
+import { BotonGrabar } from "@/components/BotonGrabar";
+import { AlmacenFalso } from "../../tests/almacen-falso";
+
+const getUserMedia = vi.fn();
+const reconocedores: unknown[] = [];
+let almacen: AlmacenFalso;
+
+class MediaRecorderFalso {
+  static isTypeSupported = () => true;
+  state = "inactive";
+  mimeType = "audio/webm";
+  ondataavailable: ((e: { data: Blob }) => void) | null = null;
+  onstop: (() => void) | null = null;
+  start() {
+    this.state = "recording";
+  }
+  stop() {
+    this.state = "inactive";
+    this.ondataavailable?.({ data: new Blob(["voz"]) });
+    this.onstop?.();
+  }
+}
+
+function Arnes({ onTexto = () => {} }: { onTexto?: (t: string) => void }) {
+  const campo = useRef<HTMLTextAreaElement>(null);
+  return (
+    <>
+      <textarea aria-label="relato" ref={campo} defaultValue="MI-TEXTO-ESCRITO" />
+      <BotonGrabar onTexto={onTexto} campoRef={campo} />
+    </>
+  );
+}
+
+function fetchTranscribir(status: number, cuerpo: unknown = {}) {
+  const f = vi.fn(async () => new Response(JSON.stringify(cuerpo), { status }));
+  vi.stubGlobal("fetch", f);
+  return f;
+}
+
+beforeEach(() => {
+  almacen = new AlmacenFalso();
+  vi.stubGlobal("localStorage", almacen);
+  getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [] });
+  reconocedores.length = 0;
+  vi.stubGlobal("MediaRecorder", MediaRecorderFalso);
+  Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia }, configurable: true });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const hablar = () => screen.getByRole("button", { name: /hablar/i });
+
+describe("BotonGrabar: aviso antes de grabar (CA50, CA51, CA52)", () => {
+  it("sin consentimiento, 'Hablar' abre el aviso con el foco en su título y no graba", async () => {
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    const titulo = await screen.findByRole("heading", { name: "Antes de hablar" });
+    expect(document.activeElement).toBe(titulo);
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("no inicia el dictado del navegador antes del aviso", async () => {
+    vi.stubGlobal("MediaRecorder", undefined);
+    const construir = vi.fn();
+    vi.stubGlobal("SpeechRecognition", class { constructor() { construir(); } start() {} stop() {} });
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    await screen.findByRole("heading", { name: "Antes de hablar" });
+    expect(construir).not.toHaveBeenCalled();
+  });
+
+  it("'Entiendo, quiero hablar' guarda '1', graba en el mismo toque y la próxima vez no hay aviso", async () => {
+    const u = userEvent.setup();
+    const { unmount } = render(<Arnes />);
+    await u.click(hablar());
+    await u.click(await screen.findByRole("button", { name: "Entiendo, quiero hablar" }));
+    expect(almacen.getItem(CLAVE_AVISO)).toBe("1");
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("heading", { name: "Antes de hablar" })).toBeNull();
+    unmount();
+
+    getUserMedia.mockClear();
+    render(<Arnes />);
+    await u.click(hablar());
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("heading", { name: "Antes de hablar" })).toBeNull();
+  });
+
+  it("'Prefiero escribir' no graba, no guarda nada y pasa el foco al campo de texto", async () => {
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    await u.click(await screen.findByRole("button", { name: "Prefiero escribir" }));
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(almacen.escrituras).toEqual([]);
+    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
+  });
+
+  it.each([["otra versión", "2"], ["ilegible", "%%%"]])("con consentimiento de %s se muestra el aviso", async (_n, valor) => {
+    almacen.setItem(CLAVE_AVISO, valor);
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    await screen.findByRole("heading", { name: "Antes de hablar" });
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("con un localStorage que lanza error se muestra el aviso antes de grabar", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("bloqueado");
+      },
+      setItem: () => {
+        throw new Error("bloqueado");
+      },
+    });
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    await screen.findByRole("heading", { name: "Antes de hablar" });
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("muestra siempre la línea fija bajo el micrófono", () => {
+    render(<Arnes />);
+    expect(screen.getByText(/Su voz se envía a otra empresa para pasarla a texto/)).toBeTruthy();
+  });
+});
+
+describe("BotonGrabar: fallos (CA57)", () => {
+  beforeEach(() => almacen.setItem(CLAVE_AVISO, "1"));
+
+  async function grabarYParar(u: ReturnType<typeof userEvent.setup>) {
+    await u.click(hablar());
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+    await u.click(await screen.findByRole("button", { name: /terminar|parar|grabando/i }));
+  }
+
+  it("501 y sin dictado: alerta 'Escriba su caso o use el micrófono del teclado' y el texto se conserva", async () => {
+    fetchTranscribir(501);
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await grabarYParar(u);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Escriba su caso o use el micrófono del teclado/);
+    expect((screen.getByLabelText("relato") as HTMLTextAreaElement).value).toBe("MI-TEXTO-ESCRITO");
+  });
+
+  it("permiso denegado: 'Para hablar, permita el uso del micrófono.'", async () => {
+    getUserMedia.mockRejectedValue(new DOMException("no", "NotAllowedError"));
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await u.click(hablar());
+    expect((await screen.findByRole("alert")).textContent).toBe("Para hablar, permita el uso del micrófono.");
+  });
+
+  it("429: no reintenta, muestra el paso al teclado y el foco va al campo de texto", async () => {
+    const f = fetchTranscribir(429, { error: "Demasiadas peticiones" });
+    const u = userEvent.setup();
+    render(<Arnes />);
+    await grabarYParar(u);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Hay muchas consultas ahora\. Escriba su caso/);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
+  });
+
+  it("200: entrega el texto transcrito", async () => {
+    fetchTranscribir(200, { texto: "hola desde la voz" });
+    const alTexto = vi.fn();
+    const u = userEvent.setup();
+    render(<Arnes onTexto={alTexto} />);
+    await grabarYParar(u);
+    await waitFor(() => expect(alTexto).toHaveBeenCalledWith("hola desde la voz"));
+  });
+
+  it("sin MediaRecorder ni dictado no hay botón y queda la línea del teclado", () => {
+    vi.stubGlobal("MediaRecorder", undefined);
+    // jsdom no define "MediaRecorder" en window: se quita del todo
+    delete (window as unknown as Record<string, unknown>).MediaRecorder;
+    render(<Arnes />);
+    expect(screen.queryByRole("button", { name: /hablar/i })).toBeNull();
+    expect(screen.getByText(/micrófono del teclado/)).toBeTruthy();
+  });
+});

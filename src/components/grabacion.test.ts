@@ -24,6 +24,10 @@ describe("interpretarTranscripcion", () => {
     expect(interpretarTranscripcion(501, { error: "x" })).toEqual({ tipo: "sin_servidor" });
   });
 
+  it("429 → límite de peticiones (no se reintenta; se pasa al teclado)", () => {
+    expect(interpretarTranscripcion(429, { error: "Demasiadas peticiones" })).toEqual({ tipo: "limite" });
+  });
+
   it("otro error → mensaje del servidor si es texto, o uno genérico", () => {
     expect(interpretarTranscripcion(422, { error: "No le entendimos." })).toEqual({
       tipo: "error",

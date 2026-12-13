@@ -1,5 +1,7 @@
 "use client";
 
+import { textoParaLeer } from "@/domain/voz";
+import type { RutaPublica } from "@/domain/respuesta-publica";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* La Web Speech API no está en los tipos de TypeScript: solo lo que usamos. */
@@ -118,6 +120,64 @@ export function useLectura() {
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
   return { disponible, leyendo, leer, detener };
+}
+
+/**
+ * "Léamelo" de una ruta: primero la voz del servidor (/api/voz?ruta=); si responde 501, 429 o falla,
+ * la voz del teléfono con el mismo texto de la ruta (R13). Sin ninguna de las dos, no hay botón.
+ */
+export function useLeerRuta(ruta: Pick<RutaPublica, "id" | "autoridad" | "pasos" | "documentos" | "conciliacion_texto" | "por_que" | "normas">) {
+  const sintesis = useHayVoz();
+  const lectura = useLectura();
+  const [servidorListo, setServidorListo] = useState(false);
+  const [leyendo, setLeyendo] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const url = `/api/voz?ruta=${encodeURIComponent(ruta.id)}`;
+
+  // Sin voz en el teléfono, se averigua una vez si el servidor puede leer.
+  useEffect(() => {
+    if (sintesis) return;
+    const control = new AbortController();
+    fetch(url, { signal: control.signal })
+      .then((r) => r.ok && setServidorListo(true))
+      .catch(() => {});
+    return () => control.abort();
+  }, [sintesis, url]);
+
+  const detener = useCallback(() => {
+    audio.current?.pause();
+    audio.current = null;
+    lectura.detener();
+    setLeyendo(false);
+  }, [lectura]);
+
+  const leer = useCallback(async () => {
+    setLeyendo(true);
+    try {
+      const r = await fetch(url).catch(() => null);
+      if (r?.ok) {
+        const a = new Audio(URL.createObjectURL(await r.blob()));
+        a.onended = () => setLeyendo(false);
+        a.onerror = () => setLeyendo(false);
+        audio.current = a;
+        await a.play();
+        return;
+      }
+    } catch {
+      // cae a la voz del teléfono
+    }
+    if (sintesis) lectura.leer(textoParaLeer(ruta));
+    else setLeyendo(false);
+  }, [url, sintesis, lectura, ruta]);
+
+  useEffect(() => () => audio.current?.pause(), []);
+
+  return {
+    disponible: sintesis || servidorListo,
+    leyendo: leyendo || lectura.leyendo,
+    leer,
+    detener,
+  };
 }
 
 /* ------------------------------------------------------------------ */
