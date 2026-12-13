@@ -16,6 +16,7 @@ interface Reconocedor {
   onend: (() => void) | null;
   start(): void;
   stop(): void;
+  abort(): void;
 }
 type ConstructorReconocedor = new () => Reconocedor;
 
@@ -32,7 +33,7 @@ const sinSuscripcion = () => () => {};
 function useHayVoz() {
   return useSyncExternalStore(
     sinSuscripcion,
-    () => "speechSynthesis" in window,
+    () => Boolean(window.speechSynthesis),
     () => false,
   );
 }
@@ -80,6 +81,8 @@ export function useDictado(alTerminar: (texto: string) => void) {
   }, [alTerminar]);
 
   useEffect(() => () => reconocedor.current?.stop(), []);
+  // Salir rápido descarta el dictado en curso: abort() no entrega un resultado final después de salir.
+  useEffect(() => registrarAlSalir(() => reconocedor.current?.abort()), []);
 
   return { disponible, escuchando, error, iniciar, detener };
 }

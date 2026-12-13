@@ -80,3 +80,30 @@ describe("Ajustes de accesibilidad (CA77)", () => {
     expect(document.querySelector("footer")).not.toBeNull();
   });
 });
+
+describe("Ajustes: lo que tenía la barra anterior", () => {
+  it("la letra se limita a 100–160 % (antes: A− y A+ deshabilitados en los extremos)", async () => {
+    const u = userEvent.setup();
+    render(<Marco>contenido</Marco>);
+    await abrirPanel(u);
+    const letra = screen.getByLabelText("Tamaño de letra") as HTMLInputElement;
+    expect(letra.min).toBe("100");
+    expect(letra.max).toBe("160");
+  });
+
+  it("al cambiar la letra se anuncia el nuevo tamaño a los lectores de pantalla", async () => {
+    const u = userEvent.setup();
+    render(<Marco>contenido</Marco>);
+    await abrirPanel(u);
+    fireEvent.change(screen.getByLabelText("Tamaño de letra"), { target: { value: "130" } });
+    expect(screen.getByRole("status").textContent).toContain("130");
+  });
+
+  it("sin síntesis de voz en el teléfono no aparece 'Escuchar la página'", async () => {
+    vi.stubGlobal("speechSynthesis", undefined);
+    const u = userEvent.setup();
+    render(<Marco>contenido</Marco>);
+    await abrirPanel(u);
+    expect(screen.queryByRole("button", { name: "Escuchar la página" })).toBeNull();
+  });
+});

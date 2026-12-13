@@ -90,7 +90,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   useEffect(() => {
     const detectar = crearDetectorShift();
     const alTecla = (e: KeyboardEvent) => {
-      if (detectar(e.key, e.timeStamp)) salirRapido();
+      if (detectar(e.key, e.timeStamp, e.repeat)) salirRapido();
     };
     window.addEventListener("keydown", alTecla);
     return () => window.removeEventListener("keydown", alTecla);

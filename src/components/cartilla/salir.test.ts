@@ -44,6 +44,14 @@ describe("crearDetectorShift (Shift 3 veces en 5 segundos)", () => {
     expect(detectar("Shift", 4_000)).toBe(true);
   });
 
+  it("mantener Shift presionado (teclas repetidas) no cuenta: escribir mayúsculas no saca a la persona", () => {
+    const detectar = crearDetectorShift();
+    expect(detectar("Shift", 0)).toBe(false);
+    expect(detectar("Shift", 30, true)).toBe(false);
+    expect(detectar("Shift", 60, true)).toBe(false);
+    expect(detectar("Shift", 90, true)).toBe(false);
+  });
+
   it("no se activa si las pulsaciones se separan más de 5 segundos", () => {
     const detectar = crearDetectorShift();
     detectar("Shift", 0);

@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonLeer } from "./BotonLeer";
 import type { RefObject } from "react";
 import { NAVEGAR_SEGURO, URGENTE } from "@/components/contenido-fijo";
 import { claseBoton } from "./boton";
@@ -37,6 +38,9 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
           <span className="block text-titulo leading-tight font-extrabold">{emergencia.accion}</span>
         </span>
       </a>
+
+      {/* Lectura en voz alta: la tarjeta anterior la ofrecía también en urgencia. Va después del 123. */}
+      <BotonLeer ruta={ruta} extra="mt-4" />
 
       <h2 className="mt-7 mb-3 font-bold">{URGENTE.lineasTitulo}</h2>
       <ul className="flex flex-col gap-2.5">

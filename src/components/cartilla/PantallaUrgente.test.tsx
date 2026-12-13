@@ -62,6 +62,17 @@ describe.each([
   });
 });
 
+describe("Pantalla urgente: Léamelo (no se pierde la lectura en voz alta que tenía la tarjeta anterior)", () => {
+  it("con speechSynthesis disponible, la pantalla urgente ofrece Léamelo después del 123", async () => {
+    vi.stubGlobal("speechSynthesis", { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [] });
+    await aLaUrgencia(respuestaRuta({ urgente: true, ruta: { id: "violencia_familiar", urgente: true } }));
+    const leer = await screen.findByRole("button", { name: "Léamelo" });
+    const primero = screen.getByRole("main").querySelector("a, button");
+    expect(primero?.getAttribute("href")).toBe("tel:123");
+    expect(leer).toBeTruthy();
+  });
+});
+
 describe("Pantalla urgente: salida y reinicio", () => {
   it("'Consultar otro problema' vuelve al inicio", async () => {
     const u = await aLaUrgencia(respuestaRuta({ urgente: true }));

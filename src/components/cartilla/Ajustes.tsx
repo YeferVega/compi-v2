@@ -107,6 +107,9 @@ export function Ajustes({ lectura, cambiar }: Props) {
               />
             </div>
           ))}
+          <p role="status" className="sr-only">
+            Letra al {lectura.letra} %
+          </p>
           <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
             <input
               type="checkbox"
