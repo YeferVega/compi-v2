@@ -11,6 +11,10 @@ import "../../imprimir.css";
 // Título fijo y sin indexar: quien ve la pestaña no debe saber de qué trata la ruta.
 export const metadata: Metadata = { title: "Compi", robots: { index: false, follow: false } };
 
+// Las 8 páginas se prerenderizan; abrir una (p. ej. para imprimir) puede esperar el render
+// en lugar de exigir una navegación instantánea con Suspense.
+export const instant = false;
+
 export function generateStaticParams() {
   return todosLosCodigos().map((codigo) => ({ codigo }));
 }
