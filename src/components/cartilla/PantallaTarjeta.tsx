@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode, type RefObject } from "react";
 import { AVISO_ORIENTACION, HABLA_CON_PERSONA } from "@/components/contenido-fijo";
+import { ETIQUETA_PUERTA } from "@/domain/puertas";
 import type { RespuestaPublica } from "@/domain/respuesta-publica";
 import { BotonLeer } from "./BotonLeer";
 import { claseBoton } from "./boton";
@@ -9,6 +10,7 @@ import { Desplegable } from "./Desplegable";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
 import { pictogramaDeRuta } from "./situaciones";
+import { fechaEnPalabras, ID_AYUDA_PERSONA, TEXTOS_TARJETA as T } from "./textos-tarjeta";
 
 export type RespuestaRuta = Extract<RespuestaPublica, { tipo: "ruta" }>;
 
@@ -72,6 +74,8 @@ interface PantallaTarjetaProps {
   readonly respuesta: RespuestaRuta;
   /** Hueco de las preguntas frecuentes; el padre no lo pasa si la ruta es urgente o derivada. */
   readonly relacionadas?: ReactNode;
+  /** Vuelve al inicio (la misma acción de "Consultar otro problema"). Sin ella no se muestra el botón. */
+  readonly onReiniciar?: () => void;
 }
 
 /**
@@ -79,10 +83,34 @@ interface PantallaTarjetaProps {
  * Orden de la constitución §3: Vaya a, Qué llevar y qué hacer, Antes de demandar, Por qué y normas,
  * Habla con una persona, aviso de orientación y preguntas relacionadas.
  */
-export function PantallaTarjeta({ tituloRef, respuesta, relacionadas }: PantallaTarjetaProps) {
+export function PantallaTarjeta({ tituloRef, respuesta, relacionadas, onReiniciar }: PantallaTarjetaProps) {
   const { ruta } = respuesta;
+  const revisada = ruta.fecha_revision ? fechaEnPalabras(ruta.fecha_revision) : null;
   return (
     <article aria-labelledby="tarjeta-titulo">
+      <section className="mb-5 rounded-md border-2 border-accent p-4">
+        <p className="font-bold">
+          {T.entendimos} {ruta.problema}
+        </p>
+        <p className="mt-2">
+          {T.puerta} {ETIQUETA_PUERTA[ruta.puerta]}
+        </p>
+        {ruta.puertas_alternativas.length > 0 && (
+          <p className="mt-1 text-suave">
+            {T.tambienPuedeIr} {ruta.puertas_alternativas.map((p) => ETIQUETA_PUERTA[p]).join(", ")}
+          </p>
+        )}
+        <div className="mt-3 flex flex-col items-start gap-1">
+          {onReiniciar && (
+            <button type="button" onClick={onReiniciar} className={claseBoton({ variante: "enlace", alinear: "inicio" })}>
+              {T.noEsSuCaso}
+            </button>
+          )}
+          <a href={`#${ID_AYUDA_PERSONA}`} className={claseBoton({ variante: "enlace", alinear: "inicio" })}>
+            {T.hableConPersona}
+          </a>
+        </div>
+      </section>
       <div className="flex items-start gap-3">
         <Pictograma nombre={pictogramaDeRuta(ruta.id)} tamano={40} className="mt-0.5 text-cobalto" />
         <div>
@@ -157,11 +185,14 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas }: Pantalla
               Ruta en revisión jurídica
             </p>
           )}
+          {revisada && <p className="mt-4 text-suave">{T.revisada} {revisada}</p>}
         </Desplegable>
+        <div id={ID_AYUDA_PERSONA}>
         <Desplegable titulo={HABLA_CON_PERSONA.titulo} pictograma="persona" abierto={!ruta.validado}>
           {!ruta.validado && <p className="mb-3">{HABLA_CON_PERSONA.enRevision}</p>}
           <p>{HABLA_CON_PERSONA.texto}</p>
         </Desplegable>
+        </div>
       </div>
 
       <p className="mt-6 text-suave">{AVISO_ORIENTACION}</p>

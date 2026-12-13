@@ -4,12 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AVISO_DERIVACION, HABLA_CON_PERSONA } from "@/components/contenido-fijo";
+import { ETIQUETA_PUERTA } from "@/domain/puertas";
 import { textoParaLeer } from "@/domain/voz";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaRuta } from "../../../tests/respuestas-falsas";
 import { Marco } from "./Marco";
 import { PantallaRemision } from "./PantallaRemision";
 import { PantallaTarjeta, PieTarjeta } from "./PantallaTarjeta";
+import { fechaEnPalabras } from "./textos-tarjeta";
 
 const speak = vi.fn();
 function conSintesis() {
@@ -155,4 +157,75 @@ describe("hueco de relacionadas", () => {
     const otro = within(document.querySelector("footer")!).getByRole("button", { name: "Consultar otro problema" });
     expect(posicion(faq, otro)).toBeTruthy();
   });
+});
+
+describe("Qué entendimos y la puerta", () => {
+  it("antes del h1 dice qué entendimos y la puerta; el h1 sigue siendo el primer encabezado", () => {
+    const r = respuestaRuta();
+    dibujar(r);
+    const entendimos = screen.getByText(`Entendimos que su caso es: ${r.ruta.problema}`);
+    const puerta = screen.getByText(`Puerta: ${ETIQUETA_PUERTA.comisaria}`);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(posicion(entendimos, h1)).toBeTruthy();
+    expect(posicion(puerta, h1)).toBeTruthy();
+    expect(entendimos.closest("h1,h2,h3")).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 1 })).toEqual([h1]);
+  });
+
+  it("el h1 sigue recibiendo el foco desde tituloRef", () => {
+    const ref = createRef<HTMLHeadingElement>();
+    render(<PantallaTarjeta tituloRef={ref} respuesta={respuestaRuta()} />);
+    expect(ref.current).toBe(screen.getByRole("heading", { level: 1 }));
+  });
+
+  it("con puertas alternativas dice 'También puede ir a'; sin ellas no", () => {
+    const { unmount } = dibujar(respuestaRuta({ ruta: { puertas_alternativas: ["juez_paz", "fiscalia"] } }));
+    expect(screen.getByText(`También puede ir a: ${ETIQUETA_PUERTA.juez_paz}, ${ETIQUETA_PUERTA.fiscalia}`)).toBeTruthy();
+    unmount();
+    dibujar();
+    expect(screen.queryByText(/También puede ir a/)).toBeNull();
+  });
+
+  it("'¿No es su caso?' reinicia y 'Hable con una persona' lleva a la sección de ayuda", async () => {
+    const onReiniciar = vi.fn();
+    render(<PantallaTarjeta tituloRef={createRef()} respuesta={respuestaRuta()} onReiniciar={onReiniciar} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "¿No es su caso? Cuéntelo otra vez" }));
+    expect(onReiniciar).toHaveBeenCalledTimes(1);
+    const enlace = screen.getByRole("link", { name: "Hable con una persona" });
+    expect(document.querySelector(enlace.getAttribute("href")!)).not.toBeNull();
+  });
+
+  it("sin onReiniciar no hay botón de corregir", () => {
+    dibujar();
+    expect(screen.queryByRole("button", { name: /No es su caso/ })).toBeNull();
+  });
+
+  it("con fecha_revision el bloque 'Por qué' termina con la fecha en palabras; sin ella no hay nada", () => {
+    const { unmount } = dibujar(respuestaRuta({ ruta: { fecha_revision: "2026-12-13" } }));
+    expect(screen.getByText("Información revisada el 13 de diciembre de 2026")).toBeTruthy();
+    unmount();
+    dibujar();
+    expect(screen.queryByText(/Información revisada/)).toBeNull();
+  });
+
+  it("el resumen del modelo sigue sin mostrarse (R1)", () => {
+    dibujar(respuestaRuta({ ruta: { puertas_alternativas: ["juez"], fecha_revision: "2026-01-05" } }));
+    expect(document.body.textContent).not.toContain("RESUMEN-DEL-MODELO");
+  });
+
+  it("la remisión no muestra este encabezado", () => {
+    render(<PantallaRemision tituloRef={createRef()} respuesta={respuestaRuta({ derivado: true })} />);
+    expect(screen.queryByText(/Entendimos que su caso es/)).toBeNull();
+  });
+});
+
+describe("fechaEnPalabras", () => {
+  it.each([
+    ["2026-12-13", "13 de diciembre de 2026"],
+    ["2026-01-05", "5 de enero de 2026"],
+    ["2025-03-31", "31 de marzo de 2025"],
+  ])("%s -> %s", (e, s) => expect(fechaEnPalabras(e)).toBe(s));
+  it.each(["", "13/12/2026", "2026-13-01", "2026-00-10"])("devuelve null si %j no es AAAA-MM-DD válido", (e) =>
+    expect(fechaEnPalabras(e)).toBeNull(),
+  );
 });
