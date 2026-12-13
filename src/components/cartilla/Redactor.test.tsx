@@ -150,7 +150,8 @@ describe("Redactor: armar y botones (criterios 2, 4)", () => {
     await u.click(screen.getByRole("checkbox", { name: T.entiendo }));
     await u.click(screen.getByRole("button", { name: T.descargar }));
     expect(clic).toHaveBeenCalled();
-    expect(revocar).toHaveBeenCalledWith("blob:falso");
+    // La URL se revoca un momento después del clic (descarga segura en móviles).
+    await vi.waitFor(() => expect(revocar).toHaveBeenCalledWith("blob:falso"), { timeout: 3000 });
     const texto = await blobs[0]!.text();
     expect(texto.startsWith(T.hojaAviso)).toBe(true);
     const [hoja, documento] = texto.split("\f");

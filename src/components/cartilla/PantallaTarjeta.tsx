@@ -9,6 +9,7 @@ import { claseBoton } from "./boton";
 import { Desplegable } from "./Desplegable";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
+import { Redactor } from "./Redactor";
 import { pictogramaDeRuta } from "./situaciones";
 import { fechaEnPalabras, ID_AYUDA_PERSONA, TEXTOS_TARJETA as T } from "./textos-tarjeta";
 
@@ -139,6 +140,8 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas, onReinicia
           </>
         )}
       </section>
+
+      <Redactor ruta={ruta} />
 
       {(ruta.conciliacion_texto || ruta.alternativas.length > 0) && (
         <section className="mt-5 rounded-md border-2 border-tinta p-4">

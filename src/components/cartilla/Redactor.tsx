@@ -113,9 +113,10 @@ function Formulario({ plantilla }: { readonly plantilla: Plantilla }) {
     const url = URL.createObjectURL(new Blob([textoParaDescargar(borrador)], { type: "text/plain;charset=utf-8" }));
     const enlace = document.createElement("a");
     enlace.href = url;
-    enlace.download = nombreArchivo(plantilla.id);
+    enlace.download = nombreArchivo();
     enlace.click();
-    URL.revokeObjectURL(url);
+    // Algunos navegadores móviles cancelan la descarga si se revoca en el mismo instante.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const etiquetasFaltan = plantilla.campos.filter((c) => faltan.includes(c.id)).map((c) => c.etiqueta);

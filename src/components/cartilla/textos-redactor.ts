@@ -5,7 +5,7 @@ export const TEXTOS_REDACTOR = {
   aviso:
     "Compi le ayuda a escribir un borrador. No es asesoría jurídica. Antes de entregarlo, pida que lo revise un abogado o un consultorio jurídico gratuito.",
   enRevision: "Modelo en revisión jurídica",
-  privacidad: "Lo que escriba se queda en este teléfono. No se envía ni se guarda.",
+  privacidad: "Lo que escriba no se envía a ninguna parte. Si lo copia o lo descarga, la copia queda en este teléfono.",
   dondeAyudan: "Dónde le ayudan gratis",
   armar: "Armar el borrador",
   faltan: "Falta llenar:",
@@ -25,6 +25,7 @@ export function textoParaDescargar(documento: string): string {
   return `${TEXTOS_REDACTOR.hojaAviso}\n\f\n${documento}\n`;
 }
 
-export function nombreArchivo(idPlantilla: string): string {
-  return `borrador-${idPlantilla.replaceAll("_", "-")}.txt`;
+/** Nombre neutro: el tipo de documento no queda a la vista en las descargas del teléfono. */
+export function nombreArchivo(): string {
+  return "documento.txt";
 }
