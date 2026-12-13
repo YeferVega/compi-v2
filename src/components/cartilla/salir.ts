@@ -47,7 +47,7 @@ export function salirRapido(entorno: EntornoSalida = navegador): void {
 /** Shift 3 veces en 5 segundos también sale (atajo del componente británico, para computador). */
 export function crearDetectorShift() {
   let pulsaciones: readonly number[] = [];
-  return (tecla: string, ahora: number = Date.now()): boolean => {
+  return (tecla: string, ahora: number): boolean => {
     if (tecla !== "Shift") return false;
     pulsaciones = [...pulsaciones.filter((t) => ahora - t <= VENTANA_SHIFT_MS), ahora];
     if (pulsaciones.length < PULSACIONES_SHIFT) return false;

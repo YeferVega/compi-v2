@@ -58,4 +58,26 @@ describe("crearDetectorShift (Shift 3 veces en 5 segundos)", () => {
     detectar("Shift", 200);
     expect(detectar("Enter", 300)).toBe(false);
   });
+
+  it("CA71: 3 pulsaciones en exactamente 5000 ms salen; en 5001 ms no", () => {
+    const justo = crearDetectorShift();
+    justo("Shift", 0);
+    justo("Shift", 2_500);
+    expect(justo("Shift", 5_000)).toBe(true);
+
+    const tarde = crearDetectorShift();
+    tarde("Shift", 0);
+    tarde("Shift", 2_500);
+    expect(tarde("Shift", 5_001)).toBe(false);
+  });
+
+  it("CA71: después de salir, el conteo empieza de cero", () => {
+    const detectar = crearDetectorShift();
+    detectar("Shift", 0);
+    detectar("Shift", 100);
+    expect(detectar("Shift", 200)).toBe(true);
+    expect(detectar("Shift", 300)).toBe(false);
+    expect(detectar("Shift", 400)).toBe(false);
+    expect(detectar("Shift", 500)).toBe(true);
+  });
 });

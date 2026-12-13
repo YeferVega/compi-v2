@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { elegirMimeGrabacion, interpretarTranscripcion } from "@/components/grabacion";
+import { registrarAlSalir } from "@/components/cartilla/salir";
 import { useDictado } from "@/components/useVoz";
 
 const sinSuscripcion = () => () => {};
@@ -25,6 +26,8 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
   const [servidorSinVoz, setServidorSinVoz] = useState(false);
   const grabador = useRef<MediaRecorder | null>(null);
   const tope = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Tras "Salir rápido" lo grabado se descarta: no se transcribe ni se envía. */
+  const descartar = useRef(false);
 
   // En el servidor es false; en el cliente se lee sin romper la hidratación.
   const hayGrabador = useSyncExternalStore(
@@ -81,6 +84,7 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
       g.ondataavailable = (e) => e.data.size > 0 && partes.push(e.data);
       g.onstop = () => {
         flujo.getTracks().forEach((t) => t.stop());
+        if (descartar.current) return;
         void enviar(new Blob(partes, { type: g.mimeType || mime || "audio/webm" }));
       };
       grabador.current = g;
@@ -99,6 +103,15 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
     detenerAlSalir.current = detener;
   });
   useEffect(() => () => detenerAlSalir.current(), []);
+  // Salir rápido corta la grabación y el dictado sin transcribir nada.
+  useEffect(
+    () =>
+      registrarAlSalir(() => {
+        descartar.current = true;
+        detenerAlSalir.current();
+      }),
+    [],
+  );
 
   return {
     disponible: puedeGrabar || dictado.disponible,

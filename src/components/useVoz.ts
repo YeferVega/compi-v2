@@ -1,5 +1,6 @@
 "use client";
 
+import { registrarAlSalir } from "@/components/cartilla/salir";
 import { textoParaLeer } from "@/domain/voz";
 import type { RutaPublica } from "@/domain/respuesta-publica";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -118,6 +119,8 @@ export function useLectura() {
   }, []);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // Salir rápido calla la voz del teléfono.
+  useEffect(() => registrarAlSalir(() => window.speechSynthesis?.cancel()), []);
 
   return { disponible, leyendo, leer, detener };
 }
@@ -171,6 +174,15 @@ export function useLeerRuta(ruta: Pick<RutaPublica, "id" | "autoridad" | "pasos"
   }, [url, sintesis, lectura, ruta]);
 
   useEffect(() => () => audio.current?.pause(), []);
+  // Salir rápido calla el audio del servidor.
+  useEffect(
+    () =>
+      registrarAlSalir(() => {
+        audio.current?.pause();
+        audio.current = null;
+      }),
+    [],
+  );
 
   return {
     disponible: sintesis || servidorListo,
@@ -290,6 +302,7 @@ export function useLectorPagina() {
   }, [estado, parar]);
 
   useEffect(() => () => lector.current?.parar(), []);
+  useEffect(() => registrarAlSalir(() => lector.current?.parar()), []);
 
   return { disponible, estado, iniciar, pausar, continuar, parar };
 }

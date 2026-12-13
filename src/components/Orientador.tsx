@@ -10,7 +10,10 @@ import {
   interpretarOrientacion,
   reducir,
 } from "@/components/orientador-estado";
+import { CLAVE_AVISO } from "@/components/aviso-voz";
+import { BotonSalirRapido } from "@/components/cartilla/BotonSalirRapido";
 import { Marco } from "@/components/cartilla/Marco";
+import { crearDetectorShift, registrarAlSalir, salirRapido } from "@/components/cartilla/salir";
 import { TarjetaRuta } from "@/components/TarjetaRuta";
 import type { EstadoGrabacion } from "@/components/useGrabacion";
 
@@ -27,15 +30,7 @@ const TIEMPO_MAXIMO_MS = 30_000;
  * Las pantallas del PDF: contar el caso → pregunta aclaratoria (máx. 2, R3) → tarjeta.
  * Nada de lo que la persona escribe se guarda ni se registra (R6): vive solo en el estado.
  */
-export function Orientador(props: { relacionadas?: (consulta: string) => ReactNode }) {
-  return (
-    <Marco>
-      <Pantallas {...props} />
-    </Marco>
-  );
-}
-
-function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => ReactNode }) {
+export function Orientador({ relacionadas }: { relacionadas?: (consulta: string) => ReactNode }) {
   const [estado, enviar] = useReducer(reducir, ESTADO_INICIAL);
   const { pantalla, peticion, error } = estado;
   const cargando = peticion !== null;
@@ -82,6 +77,29 @@ function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => Reac
     return () => control.abort();
   }, [peticion]);
 
+  // Salir rápido: borra lo que hay en memoria (y aborta la consulta en vuelo) y el consentimiento de voz.
+  useEffect(() => registrarAlSalir(() => enviar({ tipo: "REINICIAR" })), []);
+  useEffect(
+    () =>
+      registrarAlSalir(() => {
+        window.localStorage.removeItem(CLAVE_AVISO);
+      }),
+    [],
+  );
+  // Callar la voz del teléfono, esté o no leyendo la tarjeta.
+  useEffect(() => registrarAlSalir(() => window.speechSynthesis?.cancel()), []);
+  // En computador, Shift 3 veces en 5 segundos también sale (como el componente de GOV.UK).
+  useEffect(() => {
+    const detectar = crearDetectorShift();
+    const alTecla = (e: KeyboardEvent) => {
+      if (detectar(e.key, e.timeStamp)) salirRapido();
+    };
+    window.addEventListener("keydown", alTecla);
+    return () => window.removeEventListener("keydown", alTecla);
+  }, []);
+
+  const envolver = (contenido: ReactNode) => <Marco franjaDerecha={<BotonSalirRapido />}>{contenido}</Marco>;
+
   const estadoVivo = (
     <p role="status" className="min-h-[1.5em] font-semibold text-enlace">
       {cargando
@@ -97,17 +115,17 @@ function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => Reac
 
   if (pantalla.tipo === "ruta") {
     const consulta = consultaRelacionadas(pantalla.respuesta);
-    return (
+    return envolver(
       <TarjetaRuta
         respuesta={pantalla.respuesta}
         onReiniciar={() => enviar({ tipo: "REINICIAR" })}
         relacionadas={consulta !== null && relacionadas ? relacionadas(consulta) : undefined}
-      />
+      />,
     );
   }
 
   if (pantalla.tipo === "pregunta") {
-    return (
+    return envolver(
       <form
         className="flex flex-1 flex-col"
         onSubmit={(e) => {
@@ -152,7 +170,7 @@ function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => Reac
           {estadoVivo}
           {mensajeError}
         </div>
-      </form>
+      </form>,
     );
   }
 
@@ -161,7 +179,7 @@ function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => Reac
     enviar({ tipo: "ENVIAR" });
   }
 
-  return (
+  return envolver(
     <div className="flex flex-1 flex-col">
       <form className="flex flex-col" onSubmit={enviarRelato}>
         <section className="banda-azul">
@@ -225,6 +243,6 @@ function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => Reac
           </fieldset>
         </div>
       </form>
-    </div>
+    </div>,
   );
 }
