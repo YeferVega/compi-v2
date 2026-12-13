@@ -11,7 +11,7 @@ import {
   type RutaParaCompartir,
 } from "@/domain/texto-compartir";
 import { claseBoton } from "./boton";
-import { Pictograma } from "./Pictograma";
+import { Pictograma, type NombrePictograma } from "./Pictograma";
 import { registrarAlSalir } from "./salir";
 
 type Accion = "copiar" | "qr" | "imprimir" | "whatsapp";
@@ -87,7 +87,7 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
 
   // Compartir sin confirmar solo en la versión normal; en la discreta se avisa primero.
   const pedir = (accion: Accion) => (discreto ? setPendiente(accion) : void ejecutar(accion));
-  const boton = (accion: Accion, texto: string, icono: "compartir" | "mas" | "escuchar") => (
+  const boton = (accion: Accion, texto: string, icono: NombrePictograma) => (
     <button type="button" onClick={() => pedir(accion)} className={ESTILO_BOTON}>
       <Pictograma nombre={icono} tamano={24} />
       {texto}
@@ -100,10 +100,10 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
         {discreto ? TITULO_DISCRETO : "Llévese su ruta"}
       </h2>
       <div className="mt-3 flex flex-col gap-3">
-        {boton("copiar", discreto ? "Copiar datos de contacto" : "Copiar enlace", "mas")}
-        {!discreto && boton("qr", "Ver código QR", "mas")}
-        {!discreto && boton("imprimir", "Imprimir o guardar en PDF", "escuchar")}
-        {boton("whatsapp", "Enviar por WhatsApp", "compartir")}
+        {boton("copiar", discreto ? "Copiar datos de contacto" : "Copiar enlace", "copiar")}
+        {!discreto && boton("qr", "Ver código QR", "qr")}
+        {!discreto && boton("imprimir", "Imprimir o guardar en PDF", "imprimir")}
+        {boton("whatsapp", "Enviar por WhatsApp", "enviar")}
       </div>
 
       {pendiente && (

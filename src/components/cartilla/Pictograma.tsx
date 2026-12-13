@@ -27,6 +27,10 @@ const TRAZOS = {
   derecha: <><path d="M5 14h17M16 8l6 6-6 6" /></>,
   izquierda: <><path d="M23 14H6M12 8l-6 6 6 6" /></>,
   mas: <><path d="M14 6v16M6 14h16" /></>,
+  imprimir: <><path d="M8 11V4h12v7" /><rect x="4" y="11" width="20" height="9" rx="2" /><path d="M8 17h12v7H8z" /></>,
+  copiar: <><rect x="10" y="10" width="13" height="14" rx="2" /><path d="M6 18V6a2 2 0 0 1 2-2h10" /></>,
+  qr: <><rect x="4" y="4" width="8" height="8" /><rect x="16" y="4" width="8" height="8" /><rect x="4" y="16" width="8" height="8" /><path d="M16 16h3v3M24 16v8h-8M20 21v3" /></>,
+  enviar: <><path d="M14 17V4M9 9l5-5 5 5" /><path d="M8 13H6v11h16V13h-2" /></>,
   escuchar: <><path d="M5 11v6h4l6 5V6l-6 5z" /><path d="M19 10c2 2 2 6 0 8M22 7c4 4 4 10 0 14" /></>,
 } as const;
 
@@ -49,6 +53,7 @@ export function Pictograma({ nombre, tamano = 28, className }: PictogramaProps) 
     <svg
       aria-hidden="true"
       focusable="false"
+      data-pictograma={nombre}
       width={tamano}
       height={tamano}
       viewBox="0 0 28 28"

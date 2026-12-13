@@ -155,3 +155,15 @@ describe("GuardarRuta discreto", () => {
     expect(screen.queryByText("Si alguien más usa este teléfono, puede ver lo que guarde.")).toBeNull();
   });
 });
+
+describe("GuardarRuta: íconos que dicen lo que hace cada botón", () => {
+  it("cada acción lleva su propio pictograma (impresora, copiar, QR y compartir)", () => {
+    render(<GuardarRuta ruta={ruta} />);
+    const icono = (nombre: string | RegExp) =>
+      screen.getByRole("button", { name: nombre }).querySelector("svg")?.getAttribute("data-pictograma");
+    expect(icono("Copiar enlace")).toBe("copiar");
+    expect(icono("Ver código QR")).toBe("qr");
+    expect(icono(/Imprimir/)).toBe("imprimir");
+    expect(icono("Enviar por WhatsApp")).toBe("enviar");
+  });
+});
