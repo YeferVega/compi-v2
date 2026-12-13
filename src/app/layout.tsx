@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { SCRIPT_PREFERENCIAS } from "@/components/preferencias";
 import "./globals.css";
 
 // Diseñada por el Braille Institute para baja visión: distingue I, l, 1, 0 y O.
@@ -25,7 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={`${atkinson.variable} h-full antialiased`}>
+    // data-tema y data-letra los pone el script antes de pintar; difieren del HTML del servidor a propósito.
+    <html lang="es-CO" className={`${atkinson.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCIAS }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a href="#contenido" className="saltar">
           Saltar al contenido

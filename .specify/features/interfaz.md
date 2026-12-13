@@ -73,7 +73,7 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - **CA59b (red y foco)** DADO que `fetch` rechaza ENTONCES aparece `role="alert"` "No hay conexión…", el texto se conserva y el botón se reactiva. DADO cualquier cambio de pantalla ENTONCES `document.activeElement` es el `h2` nuevo.
 
 ## Pasos (TDD: rojo → verde; `tsc`, `lint`, `test` y `build` en cada corte)
-- [ ] 1. A: instalar las dependencias de prueba y una prueba de humo en `jsdom`. Rojo/verde de `preferencias.test.ts` (límites de letra −1, 0, 3 y 4, JSON corrupto, almacenamiento que lanza) y `BarraAccesibilidad.test.tsx` (`aria-pressed`, A− desactivado en 0, anuncio de estado).
+- [x] 1. A (hecho; dependencias y setup ya estaban instalados): una prueba de humo en `jsdom` y una prueba de humo en `jsdom`. Rojo/verde de `preferencias.test.ts` (límites de letra −1, 0, 3 y 4, JSON corrupto, almacenamiento que lanza) y `BarraAccesibilidad.test.tsx` (`aria-pressed`, A− desactivado en 0, anuncio de estado).
 - [ ] 2. B: `orientador-estado.test.ts` (transiciones, `n` viejo ignorado, tope de 2, esquema inválido) → reducer.
 - [ ] 3. B: `TarjetaRuta.test.tsx` (CA53, CA54, CA56, CA58, y la parte de FAQ de CA59) → tarjeta + `useLeerRuta`.
 - [ ] 4. B: `Orientador.test.tsx` (CA55, CA59, CA59b) → Orientador + `page.tsx`.
@@ -100,3 +100,4 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - 2026-12-12 No se muestra el `resumen` del modelo — el texto libre del modelo en la tarjeta va contra R1. **Requiere decisión del usuario.**
 - 2026-12-12 Banda de urgencia (123 / Línea 155) como constante en `contenido-fijo.ts`, revisada por el abogado — es la línea nacional y vale para cualquier ruta urgente, incluida `orientacion_humana`. **Requiere decisión del usuario.**
 - 2026-12-12 La Fase 5 no crea `FaqRelacionadas.tsx`; usa una propiedad para el hueco — así hay un solo escritor por archivo.
+- 2026-12-12 Node 26 define un `localStorage` experimental que tapa el de jsdom (sin `--localstorage-file` no funciona): las pruebas inyectan `tests/almacen-falso.ts` con `vi.stubGlobal`. Sin `jest-dom`, las aserciones usan propiedades nativas del DOM.
