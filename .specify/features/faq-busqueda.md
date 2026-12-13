@@ -41,12 +41,12 @@ Mostrar bajo la tarjeta de la ruta "Información relacionada de LegalApp" (mejor
 - **CA41** DADO el grafo de imports ENTONCES orientar y el adaptador de Claude no importan `faq`, `contenido` ni `db`: LegalApp no puede llegar al prompt ni a `ruta_id`.
 
 ## Pasos
-- [ ] 1. Rojo → Verde: `domain/faq/match` con candidatos en memoria (CA24, CA33, CA34, CA35, umbral, empates).
-- [ ] 2. Rojo → Verde: `server/faq-pg` en PGlite. Se sembrará un fixture pequeño: un trámite de depósito de arriendo, un término "Depósito" del glosario, una FAQ y ruido. Cubre CA23, CA24 y CA33 con SQL real.
-- [ ] 3. Rojo → Verde: `server/http/faq` con fakes (CA25, CA36, CA37, CA38) y luego `route.ts` (CA37 sin env).
-- [ ] 4. Rojo → Verde: `FaqRelacionadas` con un `fetch` falso (CA39, CA40) y `tests/arquitectura.test.ts` (CA41).
-- [ ] 5. Calibración con solo lectura en Neon: el `problema` de cada ruta validada y 10 consultas con errores. Se ajusta `FAQ_UMBRAL` y se anota aquí.
-- [ ] 6. `tsc`, `lint`, `build`, suite completa → `qa-auditor` y `security-reviewer`.
+- [x] 1. Rojo → Verde: `domain/faq/match` con candidatos en memoria (CA24, CA33, CA34, CA35, umbral, empates).
+- [x] 2. Rojo → Verde: `server/faq-pg` en PGlite. Se sembrará un fixture pequeño: un trámite de depósito de arriendo, un término "Depósito" del glosario, una FAQ y ruido. Cubre CA23, CA24 y CA33 con SQL real.
+- [x] 3. Rojo → Verde: `server/http/faq` con fakes (CA25, CA36, CA37, CA38) y luego `route.ts` (CA37 sin env).
+- [x] 4. Rojo → Verde: `FaqRelacionadas` con un `fetch` falso (CA39, CA40) y `tests/arquitectura.test.ts` (CA41).
+- [ ] 5. (pendiente del orquestador, tras el merge: no se conectó a Neon en esta rama) Calibración con solo lectura en Neon: el `problema` de cada ruta validada y 10 consultas con errores. Se ajusta `FAQ_UMBRAL` y se anota aquí.
+- [ ] 6. (tsc, lint, build y suite en verde; faltan qa-auditor y security-reviewer) `tsc`, `lint`, `build`, suite completa → `qa-auditor` y `security-reviewer`.
 
 ## Decisiones (propuestas)
 - **Ranking:** `puntaje = factorTipo × (0.6·parecido + 0.4·rango)`, calculado en el dominio para poder probarlo sin BD.
@@ -64,3 +64,8 @@ Mostrar bajo la tarjeta de la ruta "Información relacionada de LegalApp" (mejor
   - Con texto de la matriz, `q` no tiene datos de la persona y el resultado es determinista para cada ruta.
   - En urgencia o derivación no se busca.
 - **Antigüedad:** no se oculta nada por antigüedad en esta fase. La fecha visible basta (R11).
+
+## Notas de implementación (12-dic-2026)
+- El 9.º campo de `ItemPublico` es `puntaje` (redondeado a 6 decimales); las otras 8 son las columnas de contenido sin `id`, `hash`, `fuente` ni `tsv`.
+- `soloLectura()` devuelve true cuando la conexión es de solo lectura (`!puedeEscribir`); solo se memoriza el true.
+- Calibración parcial en PGlite con el fixture (`tests/fixtures/faq/contenido.ts`), umbral 0.35 sin cambios: "deposito ariendo" → trámite 0.65 (glosario 0.39 alternativa); "deposito" → trámite 0.83; "custodia hijos" → 0.73; "xyzzy" y "pension alimentos" → nada; ruido por pregunta 0.22 queda bajo el umbral. Falta confirmar con Neon (paso 5).
