@@ -5,6 +5,7 @@ import { AVISO_ORIENTACION, HABLA_CON_PERSONA } from "@/components/contenido-fij
 import type { RespuestaPublica } from "@/domain/respuesta-publica";
 import { BotonLeer } from "./BotonLeer";
 import { claseBoton } from "./boton";
+import { GuardarRuta } from "./GuardarRuta";
 import { Desplegable } from "./Desplegable";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
@@ -165,6 +166,7 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas }: Pantalla
       </div>
 
       <p className="mt-6 text-suave">{AVISO_ORIENTACION}</p>
+      <GuardarRuta ruta={ruta} />
       {relacionadas}
     </article>
   );

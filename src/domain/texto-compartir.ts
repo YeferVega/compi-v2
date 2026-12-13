@@ -2,7 +2,13 @@ import { ETIQUETA_PUERTA } from "@/domain/puertas";
 import type { RutaPublica } from "@/domain/respuesta-publica";
 
 /** Solo estos campos de la ruta pueden entrar al texto que sale de Compi: nunca lo que la persona contó. */
-export type RutaParaCompartir = Pick<RutaPublica, "autoridad" | "puerta" | "pasos" | "documentos" | "costo">;
+export interface RutaParaCompartir {
+  readonly autoridad: string;
+  readonly puerta: RutaPublica["puerta"];
+  readonly pasos: readonly string[];
+  readonly documentos: readonly string[];
+  readonly costo: string;
+}
 
 export const TITULO_DISCRETO = "Datos de contacto";
 export const AVISO_TELEFONO_COMPARTIDO = "Si alguien más usa este teléfono, puede ver lo que guarde.";
