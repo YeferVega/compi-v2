@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { BotonGrabar } from "@/components/BotonGrabar";
 import { consultaRelacionadas } from "@/components/consulta-relacionadas";
 import { MensajeError } from "@/components/Controles";
 import {
@@ -10,6 +11,7 @@ import {
   reducir,
 } from "@/components/orientador-estado";
 import { TarjetaRuta } from "@/components/TarjetaRuta";
+import type { EstadoGrabacion } from "@/components/useGrabacion";
 
 const EJEMPLOS = [
   { etiqueta: "Arriendo", inicio: "Tengo un problema con el arriendo: " },
@@ -30,7 +32,9 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   const cargando = peticion !== null;
   const [respuestaEscrita, setRespuestaEscrita] = useState("");
 
+  const [estadoVoz, setEstadoVoz] = useState<EstadoGrabacion>("listo");
   const titulo = useRef<HTMLHeadingElement>(null);
+  const relatoRef = useRef<HTMLTextAreaElement>(null);
   const primera = useRef(true);
 
   // Al cambiar de pantalla, el foco va al título nuevo (la tarjeta lo hace por su cuenta).
@@ -71,7 +75,13 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
 
   const estadoVivo = (
     <p role="status" className="min-h-[1.5em] font-semibold text-enlace">
-      {cargando ? "Buscando a dónde ir…" : ""}
+      {cargando
+        ? "Buscando a dónde ir…"
+        : estadoVoz === "grabando"
+          ? "Grabando…"
+          : estadoVoz === "transcribiendo"
+            ? "Pasando su voz a texto…"
+            : ""}
     </p>
   );
   const mensajeError = error && <MensajeError>{error}</MensajeError>;
@@ -154,6 +164,11 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
               Con sus propias palabras. Le decimos <strong className="font-bold text-acento">a qué entidad ir</strong> y
               qué llevar.
             </p>
+            <BotonGrabar
+              onTexto={(t) => enviar({ tipo: "AGREGAR_TEXTO", texto: t })}
+              campoRef={relatoRef}
+              onEstado={setEstadoVoz}
+            />
           </div>
         </section>
 
@@ -163,6 +178,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
           </label>
           <textarea
             id="relato"
+            ref={relatoRef}
             value={estado.texto}
             onChange={(e) => enviar({ tipo: "ESCRIBIR", texto: e.target.value })}
             rows={4}

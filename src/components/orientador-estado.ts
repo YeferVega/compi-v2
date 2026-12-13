@@ -29,6 +29,8 @@ export interface EstadoOrientador {
 
 export type EventoOrientador =
   | { readonly tipo: "ESCRIBIR"; readonly texto: string }
+  /** Texto dictado: se agrega al que ya había. */
+  | { readonly tipo: "AGREGAR_TEXTO"; readonly texto: string }
   | { readonly tipo: "ENVIAR" }
   | { readonly tipo: "RESPONDER"; readonly valor: string }
   | { readonly tipo: "LLEGÓ"; readonly n: number; readonly respuesta: RespuestaPublica }
@@ -60,6 +62,12 @@ export function reducir(e: EstadoOrientador, ev: EventoOrientador): EstadoOrient
   switch (ev.tipo) {
     case "ESCRIBIR":
       return e.peticion ? e : { ...e, texto: ev.texto };
+
+    case "AGREGAR_TEXTO": {
+      if (e.peticion) return e;
+      const previo = e.texto.trim();
+      return { ...e, texto: previo ? `${previo} ${ev.texto}` : ev.texto };
+    }
 
     case "ENVIAR":
       if (e.peticion || e.pantalla.tipo !== "relato") return e;

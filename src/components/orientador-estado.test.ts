@@ -53,6 +53,13 @@ describe("ENVIAR", () => {
   });
 });
 
+describe("AGREGAR_TEXTO (dictado)", () => {
+  it("agrega lo dictado al texto que ya había", () => {
+    expect(aplicar(conTexto("Hola"), { tipo: "AGREGAR_TEXTO", texto: "mundo" }).texto).toBe("Hola mundo");
+    expect(aplicar(ESTADO_INICIAL, { tipo: "AGREGAR_TEXTO", texto: "solo voz" }).texto).toBe("solo voz");
+  });
+});
+
 describe("LLEGÓ", () => {
   it("una pregunta lleva a la pantalla de pregunta con el foco para el título", () => {
     const e = aplicar(conTexto("abc"), { tipo: "ENVIAR" }, { tipo: "LLEGÓ", n: 1, respuesta: pregunta });

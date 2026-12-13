@@ -77,7 +77,7 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - [x] 2. B: `orientador-estado.test.ts` (transiciones, `n` viejo ignorado, tope de 2, esquema inválido) → reducer.
 - [x] 3. B: `TarjetaRuta.test.tsx` (CA53, CA54, CA56, CA58, y la parte de FAQ de CA59) → tarjeta + `useLeerRuta`.
 - [x] 4. B: `Orientador.test.tsx` (CA55, CA59, CA59b) → Orientador + `page.tsx`.
-- [ ] 5. C: `aviso-voz.test.ts` (CA52) y `BotonGrabar.test.tsx` (CA50, CA51, CA57) → aviso + botón.
+- [x] 5. C: `aviso-voz.test.ts` (CA52) y `BotonGrabar.test.tsx` (CA50, CA51, CA57) → aviso + botón.
 - [ ] 6. Verificación manual en móviles (abajo). Después, `qa-auditor` + `security-reviewer` y actualizar `tasks.md`.
 
 ## Verificación en móviles reales (manual, sobre HTTPS)
@@ -102,3 +102,4 @@ No aplica: no toca la BD ni contratos de API. `RespuestaPublicaSchema` solo agre
 - 2026-12-12 La Fase 5 no crea `FaqRelacionadas.tsx`; usa una propiedad para el hueco — así hay un solo escritor por archivo.
 - 2026-12-12 Node 26 define un `localStorage` experimental que tapa el de jsdom (sin `--localstorage-file` no funciona): las pruebas inyectan `tests/almacen-falso.ts` con `vi.stubGlobal`. Sin `jest-dom`, las aserciones usan propiedades nativas del DOM.
 - 2026-12-12 `Orientador` recibe `relacionadas?: (consulta) => ReactNode` (render-prop) y `page.tsx` deja el TODO de integración Fase 4; la regla "sin FAQ con urgente/derivado" vive en `consulta-relacionadas.ts` (probada). La tarjeta no repite las frases fijas de conciliación del prototipo: solo `conciliacion_texto` y `alternativas` de la ruta (R1). El estado usa `peticion` (null = no carga) en vez de `cargando` booleano.
+- 2026-12-12 Corrección en `useGrabacion`: el efecto de limpieza dependía de `detener` (nuevo en cada render) y cortaba la grabación recién iniciada; ahora solo actúa al desmontar. Lo destapó `BotonGrabar.test.tsx`. El estado de voz (Grabando…, Pasando su voz a texto…) se une a "Buscando a dónde ir…" en una sola región `role="status"` del Orientador.
