@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { MATRIZ } from "@/domain/matriz";
+import { orientarLocal } from "@/domain/orientar-local";
 import { consultaRelacionadas } from "@/components/consulta-relacionadas";
 import { MensajeError } from "@/components/Controles";
 import {
@@ -22,6 +24,7 @@ import { crearDetectorShift, registrarAlSalir, salirRapido } from "@/components/
 import type { EstadoGrabacion } from "@/components/useGrabacion";
 
 const TIEMPO_MAXIMO_MS = 30_000;
+export const AVISO_SIN_CONEXION = "Sin conexión: este resultado es aproximado. Si tiene dudas, hable con una persona.";
 
 /**
  * Las pantallas del PDF: contar el caso → pregunta aclaratoria (máx. 2, R3) → tarjeta.
@@ -32,6 +35,8 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   const { pantalla, peticion, error } = estado;
   const cargando = peticion !== null;
   const [respuestaEscrita, setRespuestaEscrita] = useState("");
+  // true si la tarjeta salió de las palabras clave del propio teléfono (sin red).
+  const [aproximado, setAproximado] = useState(false);
 
   const [estadoVoz, setEstadoVoz] = useState<EstadoGrabacion>("listo");
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -55,6 +60,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     const señal = AbortSignal.any([control.signal, AbortSignal.timeout(TIEMPO_MAXIMO_MS)]);
     void (async () => {
       try {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) throw new TypeError("sin red");
         const r = await fetch("/api/orientar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -63,20 +69,37 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
         });
         const lectura = interpretarOrientacion(r.status, await r.json().catch(() => null));
         if (control.signal.aborted) return;
+        setAproximado(false);
         enviar(
           lectura.tipo === "respuesta"
             ? { tipo: "LLEGÓ", n: peticion.n, respuesta: lectura.respuesta }
             : { tipo: "FALLÓ", n: peticion.n, mensaje: lectura.mensaje },
         );
-      } catch {
-        if (!control.signal.aborted) enviar({ tipo: "FALLÓ", n: peticion.n, mensaje: MENSAJE_SIN_CONEXION });
+      } catch (e) {
+        if (control.signal.aborted) return;
+        // Sin red: orienta el teléfono con las palabras clave (nada se guarda ni se envía, R6).
+        if (e instanceof TypeError) {
+          const local = await orientarLocal(MATRIZ, { texto: peticion.texto, respuestas: peticion.respuestas });
+          if (control.signal.aborted) return;
+          setAproximado(true);
+          enviar({ tipo: "LLEGÓ", n: peticion.n, respuesta: local });
+          return;
+        }
+        enviar({ tipo: "FALLÓ", n: peticion.n, mensaje: MENSAJE_SIN_CONEXION });
       }
     })();
     return () => control.abort();
   }, [peticion]);
 
   // Salir rápido: borra lo que hay en memoria (y aborta la consulta en vuelo) y el consentimiento de voz.
-  useEffect(() => registrarAlSalir(() => enviar({ tipo: "REINICIAR" })), []);
+  useEffect(
+    () =>
+      registrarAlSalir(() => {
+        setAproximado(false);
+        enviar({ tipo: "REINICIAR" });
+      }),
+    [],
+  );
   useEffect(
     () =>
       registrarAlSalir(() => {
@@ -121,7 +144,15 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
 
   if (pantalla.tipo === "ruta") {
     const r = pantalla.respuesta;
-    const reiniciar = () => enviar({ tipo: "REINICIAR" });
+    const reiniciar = () => {
+      setAproximado(false);
+      enviar({ tipo: "REINICIAR" });
+    };
+    const aviso = aproximado && (
+      <p role="note" className="mb-4 border-2 border-tinta p-3 font-bold">
+        {AVISO_SIN_CONEXION}
+      </p>
+    );
     // La urgencia tiene prioridad sobre la derivación (CA5).
     if (r.urgente) {
       return (
@@ -131,15 +162,22 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
       );
     }
     if (r.derivado) {
-      return envolver(<PantallaRemision tituloRef={titulo} respuesta={r} />, <PieTarjeta onReiniciar={reiniciar} />);
+      return envolver(
+        <>
+          {aviso}
+          <PantallaRemision tituloRef={titulo} respuesta={r} />
+        </>, <PieTarjeta onReiniciar={reiniciar} />);
     }
     const consulta = consultaRelacionadas(r);
     return envolver(
-      <PantallaTarjeta
-        tituloRef={titulo}
-        respuesta={r}
-        relacionadas={consulta !== null && relacionadas ? relacionadas(consulta) : undefined}
-      />,
+      <>
+        {aviso}
+        <PantallaTarjeta
+          tituloRef={titulo}
+          respuesta={r}
+          relacionadas={consulta !== null && relacionadas ? relacionadas(consulta) : undefined}
+        />
+      </>,
       <PieTarjeta onReiniciar={reiniciar} />,
     );
   }
