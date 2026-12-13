@@ -3,8 +3,12 @@ import { MAX_PREGUNTAS } from "@/domain/clasificacion";
 import { orientar } from "@/domain/orientar";
 import { aRespuestaPublica } from "@/domain/respuesta-publica";
 import { leerCuerpoAcotado } from "@/server/http/cuerpo";
+import { claveIp } from "@/server/http/limite";
 import { describirError } from "@/server/ia";
 import { dependenciasOrientar } from "@/server/orientacion";
+
+/** 2 × 25 s del SDK de Claude + margen. */
+export const maxDuration = 60;
 
 const Entrada = z.object({
   texto: z.string().trim().min(3, "Cuéntenos un poco más").max(2000, "El texto es muy largo"),
@@ -45,7 +49,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    return Response.json(aRespuestaPublica(await orientar(entrada.data, dependenciasOrientar())));
+    return Response.json(aRespuestaPublica(await orientar(entrada.data, dependenciasOrientar(claveIp(request)))));
   } catch (error) {
     // Solo el tipo de error: nunca el relato (R6).
     console.error(`[orientar] Error inesperado: ${describirError(error)}`);
