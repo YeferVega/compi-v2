@@ -6,6 +6,7 @@ import { ETIQUETA_PUERTA } from "@/domain/puertas";
 import type { RespuestaPublica } from "@/domain/respuesta-publica";
 import { BotonLeer } from "./BotonLeer";
 import { claseBoton } from "./boton";
+import { GuardarRuta } from "./GuardarRuta";
 import { Desplegable } from "./Desplegable";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
@@ -199,6 +200,7 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas, onReinicia
       </div>
 
       <p className="mt-6 text-suave">{AVISO_ORIENTACION}</p>
+      <GuardarRuta ruta={ruta} />
       {relacionadas}
     </article>
   );

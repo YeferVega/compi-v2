@@ -1,0 +1,31 @@
+/* Hoja impresa de /r/<código>: una sola página, sin botones ni encabezados que no sirven en papel. */
+@media print {
+  @page {
+    margin: 1.2cm;
+  }
+  .no-imprimir,
+  .saltar {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+  .hoja-ruta {
+    max-width: none;
+    padding: 0;
+  }
+  .hoja-ruta h1 {
+    font-size: 16pt;
+  }
+  .hoja-ruta section {
+    break-inside: avoid;
+    padding: 0.2cm 0.3cm;
+    margin-top: 0.3cm;
+  }
+  .hoja-ruta a {
+    color: #000000;
+    text-decoration: underline;
+  }
+}
