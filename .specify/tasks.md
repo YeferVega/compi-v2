@@ -48,10 +48,12 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 > **Reorganización (12-dic-2026, decisión del usuario):** los deseables pasan a una Fase 6 propia, que se planifica junto con la revisión punto por punto del plan original. Precisión, protección y despliegue pasan a la Fase 7, para que los límites cubran también los endpoints nuevos y el acierto se mida sobre la versión final. Los planes anteriores mencionan T6.1 y T6.2: equivalen a T7.1 y T7.2.
 
 ## Fase 6: correcciones y nuevas características (plan nuevo, por escribir)
-- [ ] **T6.1** `Alto` Asistente (`/api/asistente`).
-- [ ] **T6.2** `Alto` Redactor (`/api/redactar` + plantillas).
-- [ ] **T6.3** `Medio` Sitios cercanos. · **T6.4** `Bajo` Compartir por WhatsApp.
-- [ ] **T6.5** Correcciones y características que salgan de la revisión punto por punto contra `docs/plan-software.pdf`.
+- [ ] **T6.1** `Alto` **Interfaz Cartilla**: dejar el front igual al de la referencia `jlrinconj-mcp/compi`, rama `feat/cartilla-motor-accesibilidad` (commits `aa63d2c`…`520caf2`). Plan: `features/cartilla.md`.
+  **Finalidad:** el concepto de cartilla es el apropiado para las personas a quienes va dirigida Compi, porque es muy intuitivo. Funciona como una lección de cartilla: una sola tarea por pantalla, situaciones en palabras cotidianas ("Me deben plata", "Problema con el arriendo"), cada una con un pictograma de significado único que se repite en la pregunta y en las respuestas, y preguntas cerradas que se responden con un toque. Así llega a la respuesta quien casi no lee, casi no usa el celular o está asustada, sin tener que traducir su problema a palabras jurídicas. Suma salida rápida en todas las pantallas, ruta urgente con acogida primero y respeto a los ajustes de accesibilidad del teléfono.
+- [ ] **T6.2** `Alto` Asistente (`/api/asistente`).
+- [ ] **T6.3** `Alto` Redactor (`/api/redactar` + plantillas).
+- [ ] **T6.4** `Medio` Sitios cercanos. · **T6.5** `Bajo` Compartir por WhatsApp.
+- [ ] **T6.6** Correcciones y características que salgan de la revisión punto por punto contra `docs/plan-software.pdf`.
 
 ## Fase 7: precisión, protección y despliegue (`features/despliegue.md`)
 - [ ] **T7.1** `Medio` `evaluar.mts` + `casos.csv` (≥ 90 % de acierto y 100 % de urgencias).
