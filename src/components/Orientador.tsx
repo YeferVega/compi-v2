@@ -139,6 +139,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
         tituloRef={titulo}
         respuesta={r}
         relacionadas={consulta !== null && relacionadas ? relacionadas(consulta) : undefined}
+        onReiniciar={reiniciar}
       />,
       <PieTarjeta onReiniciar={reiniciar} />,
     );

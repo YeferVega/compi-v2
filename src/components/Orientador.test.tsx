@@ -101,6 +101,16 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     expect(document.activeElement).toBe(h2);
     expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
   });
+
+  it("'¿No es su caso? Cuéntelo otra vez' también vuelve al inicio sin relato", async () => {
+    const u = userEvent.setup();
+    respuestas.push(json(respuestaRuta()));
+    render(<Orientador />);
+    await escribirYEnviar(u);
+    await u.click(await screen.findByRole("button", { name: "¿No es su caso? Cuéntelo otra vez" }));
+    await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
+    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
+  });
 });
 
 describe("Orientador: fallos (CA53, CA59b)", () => {
