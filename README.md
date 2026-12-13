@@ -98,14 +98,21 @@ flowchart LR
 
 ## 7. Cómo se mide
 
-| Medida | Meta |
-|---|---|
-| Acierto de la puerta | ≥ 85 % |
-| Urgencias detectadas | 100 % |
-| Tiempo hasta saber a dónde ir | menos de 2 minutos |
+**Resultado medido el 13-dic-2026 contra la app publicada,** con 70 casos y las 70 respuestas dadas por Claude:
 
-- **Set de 70 casos reales en lenguaje cotidiano,** con errores de ortografía y modismos ("me debe un palo", "se hace el loco"): `evaluacion/casos.csv`. Hay casos para cada puerta, 8 urgencias y 7 derivaciones a una persona.
-- **`npm run evaluar -- <url>`** mide contra la app publicada el acierto por ruta y por puerta, la matriz de confusión, las urgencias y los tiempos. El informe queda en `evaluacion/resultados.md`.
+| Medida | Resultado | Meta |
+|---|---|---|
+| Acierto de la puerta | **95,7 %** (67/70) | ≥ 85 % |
+| Acierto de la ruta | **95,7 %** (67/70) | — |
+| Urgencias detectadas | **100 %** (8/8) | 100 % |
+| Derivaciones a una persona | **100 %** (7/7) | — |
+| Tiempo por consulta | 4,9 s de media; 7,6 s en el 95 % de los casos | menos de 2 minutos hasta saber a dónde ir |
+
+- **Los 3 fallos terminaron en "Hable con una persona",** nunca en una entidad equivocada.
+- **Un cobro bancario** se deriva a propósito: le corresponde a la Superintendencia Financiera, no a la SIC.
+- **Set de 70 casos en lenguaje cotidiano,** con errores de ortografía y modismos ("me debe un palo", "se hace el loco"): `evaluacion/casos.csv`. Hay casos para cada puerta, 8 urgencias y 7 derivaciones a una persona.
+- **`npm run evaluar -- <url>`** mide el acierto por ruta y por puerta, la matriz de confusión, las urgencias y los tiempos. Espacia las llamadas para no superar el límite y avisa si alguna respuesta no vino de la IA. En ese caso la medición no es válida.
+- **Las puertas cuentan si la tarjeta las muestra.** Una puerta se cuenta como acertada si la tarjeta se la muestra a la persona, sea la principal o una alternativa, por ejemplo un juez de paz para una deuda pequeña.
 
 ## 8. Arquitectura
 
