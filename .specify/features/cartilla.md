@@ -55,7 +55,7 @@ No aplica a datos ni contratos: no se tocan la BD ni `api/`, y `RespuestaPublica
 - **CA80 (R1)** DADO una ruta con textos únicos ENTONCES cada texto jurídico visible en la Tarjeta, la Remisión o la Urgente está en `ruta` o en `contenido-fijo.ts`, y en la Pregunta el único botón de opción es "No sé".
 
 ## Pasos (TDD; cada corte deja la app funcionando: `tsc`, `lint`, `test`, `build`)
-- [ ] 1. Base: `globals.css`, `layout`, `Pictograma`, `claseBoton`, `Rotulo`, `Desplegable`, `lectura`, `Ajustes` y `Marco` envuelven al Orientador actual (CA77, CA78).
+- [x] 1. Base: `globals.css`, `layout`, `Pictograma`, `claseBoton`, `Rotulo`, `Desplegable`, `lectura`, `Ajustes` y `Marco` envuelven al Orientador actual (CA77, CA78).
 - [ ] 2. `salir.ts` + `BotonSalirRapido` + Shift + registros en voz y grabación (CA70, CA71).
 - [ ] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
 - [ ] 4. Pregunta (CA55, CA76, parte de CA80).

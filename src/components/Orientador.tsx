@@ -10,6 +10,7 @@ import {
   interpretarOrientacion,
   reducir,
 } from "@/components/orientador-estado";
+import { Marco } from "@/components/cartilla/Marco";
 import { TarjetaRuta } from "@/components/TarjetaRuta";
 import type { EstadoGrabacion } from "@/components/useGrabacion";
 
@@ -26,7 +27,15 @@ const TIEMPO_MAXIMO_MS = 30_000;
  * Las pantallas del PDF: contar el caso → pregunta aclaratoria (máx. 2, R3) → tarjeta.
  * Nada de lo que la persona escribe se guarda ni se registra (R6): vive solo en el estado.
  */
-export function Orientador({ relacionadas }: { relacionadas?: (consulta: string) => ReactNode }) {
+export function Orientador(props: { relacionadas?: (consulta: string) => ReactNode }) {
+  return (
+    <Marco>
+      <Pantallas {...props} />
+    </Marco>
+  );
+}
+
+function Pantallas({ relacionadas }: { relacionadas?: (consulta: string) => ReactNode }) {
   const [estado, enviar] = useReducer(reducir, ESTADO_INICIAL);
   const { pantalla, peticion, error } = estado;
   const cargando = peticion !== null;
