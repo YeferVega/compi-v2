@@ -58,7 +58,7 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [ ] **T6.10** `Medio` Frase empática por ruta, aviso de audífonos y título discreto (`encargos/empatia.md`).
 - [ ] **T6.11** `Alto` Guardar la ruta: enlace `/r/<código>`, QR local, impresión y WhatsApp, con versión discreta (`encargos/guardar.md`; incluye T6.5).
 - [ ] **T6.12** `Medio` Accesibilidad WCAG 2.2 AA: 320 px, 200 %, foco y avisos (`encargos/accesibilidad.md`).
-- [ ] **T6.13** `Medio` Vigencia de fuentes: revisión de normas en SIDN y trámites en SUIT, `fecha_revision` y `fuentes` por ruta, informe para el abogado.
+- [x] **T6.13** `Medio` Vigencia de fuentes: revisión de normas en SIDN y trámites en SUIT, `fecha_revision` y `fuentes` por ruta, informe para el abogado. *Hecho:* `docs/vigia-fuentes.md` (5 rutas para revisar con prioridad) y `fuentes` en cada ruta; `fecha_revision` la pone el abogado al validar.
 - [ ] **T6.2** `Alto` Asistente (`/api/asistente`).
 - [ ] **T6.3** `Alto` Redactor (`/api/redactar` + plantillas).
 - [ ] **T6.4** `Medio` Sitios cercanos. · **T6.5** `Bajo` Compartir por WhatsApp.

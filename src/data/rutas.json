@@ -74,6 +74,23 @@
     "puertas_alternativas": [
       "conciliador_equidad",
       "juez"
+    ],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 820 de 2003, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202003/Ley%20820%20de%202003.pdf",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 2220 de 2022, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202022/Ley%202220%20de%202022.pdf",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1564 de 2012, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      }
     ]
   },
   {
@@ -147,6 +164,18 @@
       "conciliador_equidad",
       "juez_paz",
       "juez"
+    ],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1564 de 2012, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 2220 de 2022, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202022/Ley%202220%20de%202022.pdf",
+        "consultada": "2026-12-13"
+      }
     ]
   },
   {
@@ -219,6 +248,18 @@
     "puertas_alternativas": [
       "centro_conciliacion",
       "juez"
+    ],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1098 de 2006, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 2220 de 2022, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202022/Ley%202220%20de%202022.pdf",
+        "consultada": "2026-12-13"
+      }
     ]
   },
   {
@@ -292,6 +333,18 @@
     "puertas_alternativas": [
       "juez_paz",
       "conciliador_equidad"
+    ],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1801 de 2016, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202016/Ley%201801%20de%202016.pdf",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 675 de 2001, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      }
     ]
   },
   {
@@ -352,7 +405,19 @@
     "urgente": true,
     "validado": false,
     "puerta": "comisaria",
-    "puertas_alternativas": []
+    "puertas_alternativas": [],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 2126 de 2021, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202021/Ley%202126%20de%202021.pdf",
+        "consultada": "2026-12-13"
+      },
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1257 de 2008, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      }
+    ]
   },
   {
     "id": "consumidor_garantia",
@@ -412,7 +477,14 @@
     "plantilla": "reclamo_garantia",
     "validado": false,
     "puerta": "sic",
-    "puertas_alternativas": []
+    "puertas_alternativas": [],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 1480 de 2011, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      }
+    ]
   },
   {
     "id": "posible_delito",
@@ -469,7 +541,14 @@
     "urgente": false,
     "validado": false,
     "puerta": "fiscalia",
-    "puertas_alternativas": []
+    "puertas_alternativas": [],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 906 de 2004, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/Legislacion/BusquedaNormatividades",
+        "consultada": "2026-12-13"
+      }
+    ]
   },
   {
     "id": "orientacion_humana",
@@ -514,6 +593,13 @@
     "validado": false,
     "plantilla": "derecho_peticion",
     "puerta": "otra",
-    "puertas_alternativas": []
+    "puertas_alternativas": [],
+    "fuentes": [
+      {
+        "nombre": "SIDN (Rama Judicial): Ley 2113 de 2021, vigencia y reformas",
+        "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202021/Ley%202113%20de%202021.pdf",
+        "consultada": "2026-12-13"
+      }
+    ]
   }
 ]
