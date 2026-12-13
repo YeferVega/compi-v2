@@ -148,7 +148,7 @@ describe("Salida rápida (CA70)", () => {
     render(<Orientador />);
     await u.type(cajaDeRelato(), RELATO);
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
-    await screen.findByRole("heading", { level: 2, name: /PREGUNTA-UNICA/ });
+    await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA/ });
     await salir(u);
     expect((await screen.findByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
   });

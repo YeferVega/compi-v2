@@ -46,8 +46,8 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     respuestas.push(json(respuestaPregunta()), json(respuestaRuta()));
     render(<Orientador />);
     await escribirYEnviar(u);
-    const h2 = await screen.findByRole("heading", { level: 2, name: /PREGUNTA-UNICA/ });
-    expect(document.activeElement).toBe(h2);
+    const h1 = await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA/ });
+    expect(document.activeElement).toBe(h1);
     await u.click(screen.getByRole("button", { name: "No sé" }));
     await screen.findByRole("heading", { level: 2, name: "Vaya a" });
     expect(cuerpos[1]?.respuestas).toEqual([{ pregunta: "¿PREGUNTA-UNICA hay contrato?", respuesta: "No sé" }]);

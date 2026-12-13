@@ -13,6 +13,8 @@ import { CLAVE_AVISO } from "@/components/aviso-voz";
 import { BotonSalirRapido } from "@/components/cartilla/BotonSalirRapido";
 import { Marco } from "@/components/cartilla/Marco";
 import { PantallaInicio, PieInicio } from "@/components/cartilla/PantallaInicio";
+import { PantallaPregunta, PiePregunta } from "@/components/cartilla/PantallaPregunta";
+import { pictogramaDeSituacion } from "@/components/cartilla/situaciones";
 import { crearDetectorShift, registrarAlSalir, salirRapido } from "@/components/cartilla/salir";
 import { TarjetaRuta } from "@/components/TarjetaRuta";
 import type { EstadoGrabacion } from "@/components/useGrabacion";
@@ -32,6 +34,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   const [estadoVoz, setEstadoVoz] = useState<EstadoGrabacion>("listo");
   const titulo = useRef<HTMLHeadingElement>(null);
   const relatoRef = useRef<HTMLTextAreaElement>(null);
+  const respuestaRef = useRef<HTMLTextAreaElement>(null);
   const primera = useRef(true);
 
   // Al cambiar de pantalla, el foco va al título nuevo (la tarjeta lo hace por su cuenta).
@@ -127,51 +130,29 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
 
   if (pantalla.tipo === "pregunta") {
     return envolver(
-      <form
-        className="flex flex-1 flex-col"
-        onSubmit={(e) => {
-          e.preventDefault();
+      <PantallaPregunta
+        tituloRef={titulo}
+        respuestaRef={respuestaRef}
+        pregunta={pantalla.pregunta}
+        numero={estado.respuestas.length + 1}
+        pictograma={pictogramaDeSituacion(estado.texto)}
+        respuesta={respuestaEscrita}
+        cargando={cargando}
+        estadoVivo={estadoVivo}
+        mensajeError={mensajeError}
+        onEscribir={setRespuestaEscrita}
+        onAgregar={(t) => setRespuestaEscrita((antes) => (antes.trim() ? `${antes.trim()} ${t}` : t).slice(0, 500))}
+        onResponder={() => {
           enviar({ tipo: "RESPONDER", valor: respuestaEscrita });
           setRespuestaEscrita("");
         }}
-      >
-        <section className="banda-azul">
-          <div className="contenedor flex flex-col gap-4 pt-10 pb-12">
-            <p className="etiqueta text-sobre-banda-suave">Una pregunta para orientarle mejor</p>
-            <h2 ref={titulo} tabIndex={-1} className="text-3xl leading-tight font-extrabold">
-              {pantalla.pregunta}
-            </h2>
-          </div>
-        </section>
-        <div className="contenedor flex flex-col gap-5 py-10">
-          <label htmlFor="respuesta" className="etiqueta text-enlace">
-            Su respuesta
-          </label>
-          <input
-            id="respuesta"
-            value={respuestaEscrita}
-            onChange={(e) => setRespuestaEscrita(e.target.value)}
-            className="campo"
-            autoComplete="off"
-          />
-          <button type="submit" disabled={cargando || !respuestaEscrita.trim()} className="boton-principal">
-            Responder
-          </button>
-          <button
-            type="button"
-            disabled={cargando}
-            onClick={() => {
-              enviar({ tipo: "RESPONDER", valor: "No sé" });
-              setRespuestaEscrita("");
-            }}
-            className="boton-contorno text-texto"
-          >
-            No sé
-          </button>
-          {estadoVivo}
-          {mensajeError}
-        </div>
-      </form>,
+        onNoSe={() => {
+          enviar({ tipo: "RESPONDER", valor: "No sé" });
+          setRespuestaEscrita("");
+        }}
+        onEstadoVoz={setEstadoVoz}
+      />,
+      <PiePregunta deshabilitado={cargando || !respuestaEscrita.trim()} />,
     );
   }
 

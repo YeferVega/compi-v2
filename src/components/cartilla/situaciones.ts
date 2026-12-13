@@ -21,3 +21,8 @@ export const SITUACION_DANO: Situacion = {
   etiqueta: "Alguien de mi casa me hace daño o me da miedo",
   pictograma: "ayuda",
 };
+
+/** La pregunta abre con el pictograma de la situación elegida; si la persona escribió, con la puerta. */
+export function pictogramaDeSituacion(texto: string): NombrePictograma {
+  return [...SITUACIONES, SITUACION_DANO].find((s) => s.etiqueta === texto.trim())?.pictograma ?? "puerta";
+}
