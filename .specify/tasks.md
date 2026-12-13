@@ -32,23 +32,28 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [x] **T3.2** `Alto` (T→B) `domain/ingesta`: Markdown → `Item[]`, con fixtures reales de LegalApp. *CA20, CA31, CA32.*
 - [x] **T3.3** `Alto` (T→B→Q,S) `fuenteLegalApp` (Firecrawl) + `npm run ingesta` / `npm run db:migrar`. *CA21, CA22.*
   *Terminado en código (12-dic-2026):* 192 pruebas, `tsc`, `lint` y `build` en verde. `qa-auditor` APROBADO. `security-reviewer` APROBADO tras corregir 3 medios (ver `features/faq-legalapp.md`).
-  **Pendiente, paso 6, requiere confirmación:** rama en Neon → `db:migrar` → crear los usuarios con login para cada rol → `ingesta --escribir` → segunda corrida con 0 cambios. Una ingesta completa gasta unos 510 créditos de Firecrawl.
+  *Paso 6 hecho (12-dic-2026):* migración en Neon (`production`); usuarios `compi_app` (solo lectura) y `compi_carga` (ingesta) verificados: sin DELETE ni DDL. Carga real: 924 ítems (498 trámites, 419 glosario, 7 faq). La segunda corrida dejó iguales los 551 ítems de la primera (idempotente). Corrección del recorrido en `140434a` (QA y seguridad APROBADO).
 - [ ] **T3.4** `Medio` Fuente de respaldo SUIT/datos.gov.co. **No hace falta por ahora:** Firecrawl sí extrae los trámites.
 
 ## Fase 4: búsqueda de la FAQ
 - [ ] **T4.1** `Medio` (T→B) `domain/faq/match` + `PgFaqRepositorio`. *CA23, CA24.*
 - [ ] **T4.2** `Alto` (T→B→S) `GET /api/faq` + `FaqRelacionadas`. *CA25.*
 
-## Fase 5: interfaz accesible y deseables
+## Fase 5: interfaz accesible
 - [ ] **T5.1** `Alto` `Orientador`, `TarjetaRuta`, `BarraAccesibilidad`, `preferencias` (orden de la tarjeta, foco, `aria-live`) + botón de grabar con **aviso de privacidad de la Ley 1581 antes de la primera grabación** (OpenAI y el dictado del navegador son terceros). **Bloquea el lanzamiento.** Probar la grabación en Chrome Android y Safari iOS.
 - [ ] **T5.2** `Medio` `legibilidad` + script. *R12.*
-- [ ] **T5.3** `Alto` Asistente (`/api/asistente`).
-- [ ] **T5.4** `Alto` Redactor (`/api/redactar` + plantillas).
-- [ ] **T5.5** `Medio` Sitios cercanos. · **T5.6** `Bajo` Compartir por WhatsApp.
 
-## Fase 6: precisión y despliegue
-- [ ] **T6.1** `Medio` `evaluar.mts` + `casos.csv` (≥ 90 % de acierto y 100 % de urgencias).
-- [ ] **T6.2** `Alto` Despliegue en Vercel + Neon (acción externa: requiere confirmación). Antes: rate limiting por IP en `/api/*`, tope de gasto en Anthropic/OpenAI (hallazgo medio 1 de seguridad, Fase 1) y límite de duración y cuerpo en la plataforma. El límite de cuerpo en streaming ya está hecho (Fase 2). El rate limiting es más necesario desde la Fase 2: cada `/api/transcribir` usa unos 15 MB de memoria. Opcional: pregenerar los MP3 de `/api/voz` en el build (hoy se generan una vez por instancia en frío).
+> **Reorganización (12-dic-2026, decisión del usuario):** los deseables pasan a una Fase 6 propia, que se planifica junto con la revisión punto por punto del plan original. Precisión, protección y despliegue pasan a la Fase 7, para que los límites cubran también los endpoints nuevos y el acierto se mida sobre la versión final. Los planes anteriores mencionan T6.1 y T6.2: equivalen a T7.1 y T7.2.
+
+## Fase 6: correcciones y nuevas características (plan nuevo, por escribir)
+- [ ] **T6.1** `Alto` Asistente (`/api/asistente`).
+- [ ] **T6.2** `Alto` Redactor (`/api/redactar` + plantillas).
+- [ ] **T6.3** `Medio` Sitios cercanos. · **T6.4** `Bajo` Compartir por WhatsApp.
+- [ ] **T6.5** Correcciones y características que salgan de la revisión punto por punto contra `docs/plan-software.pdf`.
+
+## Fase 7: precisión, protección y despliegue (`features/despliegue.md`)
+- [ ] **T7.1** `Medio` `evaluar.mts` + `casos.csv` (≥ 90 % de acierto y 100 % de urgencias).
+- [ ] **T7.2** `Alto` Despliegue en Vercel + Neon (acción externa: requiere confirmación). Antes: rate limiting por IP en `/api/*`, tope de gasto en Anthropic/OpenAI (hallazgo medio 1 de seguridad, Fase 1) y límite de duración y cuerpo en la plataforma. El límite de cuerpo en streaming ya está hecho (Fase 2). El rate limiting es más necesario desde la Fase 2: cada `/api/transcribir` usa unos 15 MB de memoria. Opcional: pregenerar los MP3 de `/api/voz` en el build (hoy se generan una vez por instancia en frío). **Debe cubrir también los endpoints de la Fase 6.**
 
 ## Matriz regla → tarea
 R1 → T1.1, T1.3 · R2 → T1.2, T1.3 · R3 → T1.3 · R4 → T1.3 · R5 → T1.2, T1.4 · R6 → T1.4, T2.1, T4.2 · R7 → T1.5 · R8 → T2.1 · R9 → T3.2, T3.3 · R10 → T4.1 · R11 → T4.2 · R12 → T5.2

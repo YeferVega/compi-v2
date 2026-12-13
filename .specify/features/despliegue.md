@@ -1,4 +1,4 @@
-# Precisión y despliegue (Fase 6: T6.1 y T6.2)
+# Precisión y despliegue (Fase 7: T7.1 y T7.2; antes Fase 6)
 Estado: aprobada (2026-12-12) · Nivel: Alto (T6.1 es Medio) · Reglas: R2, R5, R6, R7, R8, R13 · Constitución §1 (endpoints, secretos), §5, §6, §7
 
 ## Objetivo
@@ -71,4 +71,5 @@ Medir el acierto real del clasificador (T6.1) y publicar Compi en Vercel + Neon 
 - [ ] 7. **Con confirmación:** desplegar → `humo` + `evaluar` (CA67). La apertura al público exige T5.1 (aviso de la Ley 1581).
 
 ## Decisiones
+- 2026-12-12 Pasa a ser la Fase 7 (decisión del usuario): se ejecuta después de la Fase 6 de nuevas características, y sus límites, tope de gasto y `maxDuration` deben cubrir también `/api/asistente` y `/api/redactar`.
 - 2026-12-12 Propuesta: rate limiting con Vercel Firewall + memoria por instancia; tabla en Postgres descartada (§4); Upstash solo si hace falta — ver "Diseño".
