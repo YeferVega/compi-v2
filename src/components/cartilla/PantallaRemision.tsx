@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import { AVISO_DERIVACION, AVISO_ORIENTACION, HABLA_CON_PERSONA } from "@/components/contenido-fijo";
 import { BotonLeer } from "./BotonLeer";
+import { GuardarRuta } from "./GuardarRuta";
 import { Pictograma } from "./Pictograma";
 import { ListaDePasos, ListaParaLlevar, type RespuestaRuta } from "./PantallaTarjeta";
 import { Resaltado, Rotulo } from "./Rotulo";
@@ -54,6 +55,7 @@ export function PantallaRemision({ tituloRef, respuesta }: PantallaRemisionProps
       </section>
 
       <p className="mt-6 text-suave">{AVISO_ORIENTACION}</p>
+      <GuardarRuta ruta={ruta} />
     </article>
   );
 }

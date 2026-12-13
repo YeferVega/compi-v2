@@ -26,3 +26,16 @@ describe("situaciones del inicio", () => {
     expect(new Set(nombres).size).toBe(nombres.length);
   });
 });
+
+describe("pictograma del ruido", () => {
+  it("es una bocina (se entiende como ruido fuerte), no notas musicales, y no se confunde con 'Léamelo'", async () => {
+    const { TRAZOS_PICTOGRAMA } = await import("./Pictograma");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const ruido = renderToStaticMarkup(<svg>{TRAZOS_PICTOGRAMA.ruido}</svg>);
+    const escuchar = renderToStaticMarkup(<svg>{TRAZOS_PICTOGRAMA.escuchar}</svg>);
+    expect(ruido).not.toContain("<circle");
+    expect(ruido).toContain("<path");
+    expect(ruido).not.toBe(escuchar);
+  });
+});
+

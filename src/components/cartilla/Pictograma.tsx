@@ -8,7 +8,7 @@ const TRAZOS = {
   plata: <><rect x="3" y="8" width="22" height="13" rx="2" /><circle cx="14" cy="14.5" r="3" /></>,
   casa: <><path d="M4 13 14 5l10 8v11H4z" /><path d="M11 24v-6h6v6" /></>,
   familia: <><circle cx="10" cy="8" r="3.5" /><circle cx="19" cy="12" r="2.5" /><path d="M4 24c0-5 3-8 6-8s6 3 6 8M15 24c0-3 2-5 4-5s4 2 4 5" /></>,
-  ruido: <><path d="M11 21V7l12-3v14" /><circle cx="8" cy="21" r="3" /><circle cx="20" cy="18" r="3" /></>,
+  ruido: <><path d="M3 11v6h4l9 6V5l-9 6z" /><path d="M20 9l4-3M21 14h4M20 19l4 3" /></>,
   ayuda: <><path d="M14 24s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z" /></>,
   antes: <><path d="M14 4 25 23H3z" /><path d="M14 11v6" /><circle cx="14" cy="20" r="1" fill="currentColor" /></>,
   lleva: <><rect x="5" y="9" width="18" height="14" rx="2" /><path d="M10 9V6h8v3M5 14h18" /></>,
@@ -31,6 +31,9 @@ const TRAZOS = {
 } as const;
 
 export type NombrePictograma = keyof typeof TRAZOS;
+
+/** Solo para pruebas de forma (p. ej. que el ruido sea una bocina y no notas musicales). */
+export const TRAZOS_PICTOGRAMA = TRAZOS;
 
 const VIEWBOX = 28;
 const TRAZO_PX = 2.4;

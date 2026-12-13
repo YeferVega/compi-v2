@@ -186,6 +186,16 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     expect(relacionadas).not.toHaveBeenCalled();
   });
 
+  it("en 'Hable con una persona' también puede llevarse la ruta (enlace, QR, impresión y WhatsApp)", async () => {
+    const u = userEvent.setup();
+    respuestas.push(json(respuestaRuta({ derivado: true, ruta: { id: "orientacion_humana" } })));
+    render(<Orientador />);
+    await escribirYEnviar(u);
+    await screen.findByRole("heading", { name: /Una persona puede ayudarle gratis/ });
+    expect(screen.getByRole("button", { name: "Ver código QR" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Imprimir/ })).toBeTruthy();
+  });
+
   it("en un flujo completo no se guarda ni se registra el relato", async () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaPregunta()), json(respuestaRuta()));
