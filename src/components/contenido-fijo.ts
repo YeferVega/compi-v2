@@ -72,6 +72,7 @@ export const CUIDADO_DATOS = {
  */
 export const URGENTE = {
   acogida: "Lo que usted vive es serio y no es su culpa. Aquí le decimos cómo pedir ayuda ahora.",
+  audifonos: "Si alguien puede oír, use audífonos.",
   emergencia: { antes: "Si está en peligro ahora,", accion: "llame al 123", numero: "123" },
   lineasTitulo: "Líneas gratis para orientarle:",
   /**

@@ -12,11 +12,11 @@ const atkinson = Atkinson_Hyperlegible_Next({
 });
 
 export const metadata: Metadata = {
-  title: "Compi · Orientación de justicia",
+  title: "Compi",
   // Salir rápido lleva a otro sitio: el destino no debe saber que la persona venía de Compi.
   referrer: "no-referrer",
   description:
-    "Cuente su problema con sus palabras y sepa a qué entidad ir, qué llevar y qué alternativas tiene. Gratis.",
+    "Cuente su problema con sus palabras y sepa a qué entidad ir y qué llevar. Gratis.",
   // Android (Chrome): respeta el tamaño de letra que la persona eligió en su teléfono.
   other: { "text-scale": "scale" },
 };
