@@ -33,6 +33,8 @@ export function respuestaRuta(cambios: Partial<Omit<Ruta, "tipo" | "ruta">> & { 
       derivar_a_humano_si: [],
       urgente: false,
       validado: true,
+      puerta: "comisaria",
+      puertas_alternativas: [],
       ...ruta,
     },
   };

@@ -69,7 +69,12 @@
     ],
     "urgente": false,
     "plantilla": "solicitud_conciliacion",
-    "validado": false
+    "validado": false,
+    "puerta": "centro_conciliacion",
+    "puertas_alternativas": [
+      "conciliador_equidad",
+      "juez"
+    ]
   },
   {
     "id": "deuda_me_deben",
@@ -122,7 +127,8 @@
     ],
     "alternativas": [
       "Conciliador en equidad",
-      "Consultorio jurídico de una universidad"
+      "Consultorio jurídico de una universidad",
+      "Juez de paz de su comunidad (en revisión)"
     ],
     "sitios": [
       "casa_justicia",
@@ -135,7 +141,13 @@
     ],
     "urgente": false,
     "plantilla": "solicitud_conciliacion",
-    "validado": false
+    "validado": false,
+    "puerta": "centro_conciliacion",
+    "puertas_alternativas": [
+      "conciliador_equidad",
+      "juez_paz",
+      "juez"
+    ]
   },
   {
     "id": "alimentos",
@@ -202,7 +214,12 @@
     ],
     "urgente": false,
     "plantilla": "solicitud_conciliacion",
-    "validado": false
+    "validado": false,
+    "puerta": "comisaria",
+    "puertas_alternativas": [
+      "centro_conciliacion",
+      "juez"
+    ]
   },
   {
     "id": "convivencia_vecinos",
@@ -257,7 +274,8 @@
     "alternativas": [
       "Conciliador en equidad",
       "Comité de convivencia del conjunto",
-      "Casa de Justicia"
+      "Casa de Justicia",
+      "Juez de paz de su comunidad (en revisión)"
     ],
     "sitios": [
       "inspeccion_policia",
@@ -269,7 +287,12 @@
       "El problema involucra daños graves a la vivienda"
     ],
     "urgente": false,
-    "validado": false
+    "validado": false,
+    "puerta": "inspeccion",
+    "puertas_alternativas": [
+      "juez_paz",
+      "conciliador_equidad"
+    ]
   },
   {
     "id": "violencia_familiar",
@@ -327,7 +350,9 @@
       "Siempre: es un caso urgente"
     ],
     "urgente": true,
-    "validado": false
+    "validado": false,
+    "puerta": "comisaria",
+    "puertas_alternativas": []
   },
   {
     "id": "consumidor_garantia",
@@ -385,7 +410,9 @@
     ],
     "urgente": false,
     "plantilla": "reclamo_garantia",
-    "validado": false
+    "validado": false,
+    "puerta": "sic",
+    "puertas_alternativas": []
   },
   {
     "id": "posible_delito",
@@ -440,7 +467,9 @@
       "Siempre conviene que una persona revise el caso"
     ],
     "urgente": false,
-    "validado": false
+    "validado": false,
+    "puerta": "fiscalia",
+    "puertas_alternativas": []
   },
   {
     "id": "orientacion_humana",
@@ -483,6 +512,8 @@
     "derivar_a_humano_si": [],
     "urgente": false,
     "validado": false,
-    "plantilla": "derecho_peticion"
+    "plantilla": "derecho_peticion",
+    "puerta": "otra",
+    "puertas_alternativas": []
   }
 ]

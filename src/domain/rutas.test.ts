@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rutasJson from "@/data/rutas.json";
 import { RUTA_HUMANO, RUTA_URGENTE, crearMatriz } from "@/domain/rutas";
+import { ETIQUETA_PUERTA, PUERTAS_PRINCIPALES } from "@/domain/puertas";
 
 function rutaMinima(id: string, extra: Record<string, unknown> = {}) {
   return {
@@ -67,5 +68,40 @@ describe("crearMatriz", () => {
   it("idsElegibles excluye la ruta de derivación", () => {
     const matriz = crearMatriz([...obligatorias, rutaMinima("alimentos")]);
     expect(matriz.idsElegibles).toEqual([RUTA_URGENTE, "alimentos"]);
+  });
+});
+
+describe("Puertas (las 6 autoridades principales a las que se puede acudir)", () => {
+  const matriz = crearMatriz(rutasJson);
+
+  it("cada ruta real dice a qué puerta lleva; sin dato, la puerta es 'otra'", () => {
+    for (const r of matriz.rutas) expect(r.puerta, r.id).toBeDefined();
+    expect(crearMatriz([...obligatorias]).porId(RUTA_HUMANO)?.puerta).toBe("otra");
+  });
+
+  it("entre puerta principal y alternativas, la matriz cubre las 6 puertas principales", () => {
+    const cubiertas = new Set(matriz.rutas.flatMap((r) => [r.puerta, ...r.puertas_alternativas]));
+    for (const p of PUERTAS_PRINCIPALES) expect(cubiertas.has(p), p).toBe(true);
+  });
+
+  it("cada puerta tiene un nombre en lenguaje claro", () => {
+    for (const p of PUERTAS_PRINCIPALES) expect(ETIQUETA_PUERTA[p].length).toBeGreaterThan(3);
+  });
+
+  it("rechaza una puerta desconocida y una fecha de revisión mal escrita", () => {
+    expect(() => crearMatriz([...obligatorias, rutaMinima("x", { puerta: "notaria" })])).toThrow(/puerta/);
+    expect(() => crearMatriz([...obligatorias, rutaMinima("y", { fecha_revision: "13/12/2026" })])).toThrow(/fecha_revision/);
+  });
+
+  it("acepta frase empática, fecha de revisión y fuentes", () => {
+    const m = crearMatriz([
+      ...obligatorias,
+      rutaMinima("z", {
+        mensaje_empatico: "Gracias por contarnos.",
+        fecha_revision: "2026-12-13",
+        fuentes: [{ nombre: "SIDN", url: "https://sidn.ramajudicial.gov.co", consultada: "2026-12-13" }],
+      }),
+    ]);
+    expect(m.porId("z")).toMatchObject({ mensaje_empatico: "Gracias por contarnos.", fecha_revision: "2026-12-13" });
   });
 });

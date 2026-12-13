@@ -51,6 +51,14 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [x] **T6.1** `Alto` **Interfaz Cartilla**: dejar el front igual al de la referencia `jlrinconj-mcp/compi`, rama `feat/cartilla-motor-accesibilidad` (commits `aa63d2c`…`520caf2`). Plan: `features/cartilla.md`.
   **Finalidad:** el concepto de cartilla es el apropiado para las personas a quienes va dirigida Compi, porque es muy intuitivo. Funciona como una lección de cartilla: una sola tarea por pantalla, situaciones en palabras cotidianas ("Me deben plata", "Problema con el arriendo"), cada una con un pictograma de significado único que se repite en la pregunta y en las respuestas, y preguntas cerradas que se responden con un toque. Así llega a la respuesta quien casi no lee, casi no usa el celular o está asustada, sin tener que traducir su problema a palabras jurídicas. Suma salida rápida en todas las pantallas, ruta urgente con acogida primero y respeto a los ajustes de accesibilidad del teléfono.
   *Terminado (12-dic-2026):* solo la capa visual, sobre nuestra lógica (backend sin cambios). 483 pruebas. `qa-auditor` y `security-reviewer` APROBADO; hallazgos corregidos. Falta la comparación visual manual con la referencia (375 px y escritorio).
+- [x] **T6.0** `Medio` Puertas: campo `puerta` y `puertas_alternativas` en cada ruta (`src/domain/puertas.ts`: comisaría, inspección, centro de conciliación, conciliador en equidad, juez de paz, juez; además Fiscalía, SIC y "otra"), más `mensaje_empatico`, `fecha_revision` y `fuentes` en el esquema. Juez de paz como alternativa en convivencia y deudas (en revisión).
+- [ ] **T6.7** `Medio` Set de 60 casos y medición de precisión por ruta y por puerta (encargo `encargos/evaluacion.md`; reemplaza a T7.1). Meta: ≥ 85 % por puerta, 100 % de urgencias, menos de 2 minutos hasta saber a dónde ir.
+- [ ] **T6.8** `Medio` Tarjeta que explica qué entendimos y a qué puerta ir (`encargos/tarjeta.md`).
+- [ ] **T6.9** `Alto` Funciona sin conexión: PWA y clasificación local (`encargos/sin-conexion.md`).
+- [ ] **T6.10** `Medio` Frase empática por ruta, aviso de audífonos y título discreto (`encargos/empatia.md`).
+- [ ] **T6.11** `Alto` Guardar la ruta: enlace `/r/<código>`, QR local, impresión y WhatsApp, con versión discreta (`encargos/guardar.md`; incluye T6.5).
+- [ ] **T6.12** `Medio` Accesibilidad WCAG 2.2 AA: 320 px, 200 %, foco y avisos (`encargos/accesibilidad.md`).
+- [ ] **T6.13** `Medio` Vigencia de fuentes: revisión de normas en SIDN y trámites en SUIT, `fecha_revision` y `fuentes` por ruta, informe para el abogado.
 - [ ] **T6.2** `Alto` Asistente (`/api/asistente`).
 - [ ] **T6.3** `Alto` Redactor (`/api/redactar` + plantillas).
 - [ ] **T6.4** `Medio` Sitios cercanos. · **T6.5** `Bajo` Compartir por WhatsApp.

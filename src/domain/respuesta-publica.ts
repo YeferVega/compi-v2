@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Resultado } from "@/domain/orientar";
 import { NormaSchema, type Ruta } from "@/domain/rutas";
+import { PUERTAS } from "@/domain/puertas";
 import { IDS_TIPO_SITIO } from "@/domain/tipos-sitio";
 
 /** Campos de la ruta que ve el cliente. Lista explícita: un campo nuevo de la matriz no se expone sin querer. */
@@ -21,6 +22,10 @@ const CAMPOS_PUBLICOS = [
   "urgente",
   "plantilla",
   "validado",
+  "puerta",
+  "puertas_alternativas",
+  "mensaje_empatico",
+  "fecha_revision",
 ] as const satisfies ReadonlyArray<keyof Ruta>;
 
 export type RutaPublica = Pick<Ruta, (typeof CAMPOS_PUBLICOS)[number]>;
@@ -56,6 +61,10 @@ const RutaPublicaSchema = z.object({
   urgente: z.boolean(),
   plantilla: z.string().optional(),
   validado: z.boolean(),
+  puerta: z.enum(PUERTAS),
+  puertas_alternativas: z.array(z.enum(PUERTAS)),
+  mensaje_empatico: z.string().optional(),
+  fecha_revision: z.string().optional(),
 });
 
 const ModoSchema = z.enum(["ia", "sin_ia", "respaldo"]);

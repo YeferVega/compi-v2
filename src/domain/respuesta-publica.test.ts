@@ -37,7 +37,10 @@ describe("aRespuestaPublica", () => {
       normas: ruta.normas,
       pasos: ruta.pasos,
       conciliacion_previa: ruta.conciliacion_previa,
+      puerta: ruta.puerta,
+      puertas_alternativas: ruta.puertas_alternativas,
     });
+    expect(publica.ruta).not.toHaveProperty("fuentes");
     expect(publica).toMatchObject({ derivado: false, urgente: false, resumen: resultado.resumen, modo: "ia", ms: 900 });
   });
 

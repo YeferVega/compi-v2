@@ -19,7 +19,7 @@ Investigación hecha el 12 de diciembre de 2026. Fuentes al final.
 - *Guía de lenguaje claro para servidores públicos de Colombia* (DNP, 2015). Es la referencia nacional. Propone cuatro pasos: organizar, escribir, revisar y validar con la audiencia.
 - *Guía de lenguaje claro e incluyente del Distrito Capital* (Alcaldía de Bogotá, 2019). Pide oraciones de máximo 15 palabras, una idea por oración y lenguaje incluyente sin barras ni arrobas.
 - *Lenguaje claro y accesibilidad* (Rama Judicial, guía pedagógica de 2024). Reconoce que los tecnicismos impiden a la ciudadanía entender las decisiones judiciales. La Corte Constitucional ya ha explicado decisiones en lectura fácil, por ejemplo a un niño en la Sentencia T-262 de 2022 (dato de una columna de opinión; falta verificarlo en la relatoría).
-- **No hay una ley general de lenguaje claro aprobada.** Hubo proyectos en 2023 (293/23C, 193/23C) y en 2025 (282/25C), y otros sobre sentencias de lectura fácil (135/23C, 147). La obligación más concreta que encontramos es sectorial: la Resolución 1857 de 2023 del MinTIC. Para Compi esto no cambia nada: el lenguaje claro es lo que el jurado evalúa.
+- **No hay una ley general de lenguaje claro aprobada.** Hubo proyectos en 2023 (293/23C, 193/23C) y en 2025 (282/25C), y otros sobre sentencias de lectura fácil (135/23C, 147). La obligación más concreta que encontramos es sectorial: la Resolución 1857 de 2023 del MinTIC. Para Compi esto no cambia nada: el lenguaje claro es lo que permite que la ciudadanía entienda y use la orientación.
 
 **Internacional**
 

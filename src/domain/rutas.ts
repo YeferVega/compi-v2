@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PUERTAS } from "@/domain/puertas";
 import { IDS_TIPO_SITIO } from "@/domain/tipos-sitio";
 
 /**
@@ -8,6 +9,15 @@ import { IDS_TIPO_SITIO } from "@/domain/tipos-sitio";
 export const NormaSchema = z.object({
   cita: z.string().min(1),
   url: z.url().optional(),
+});
+
+const FechaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use el formato AAAA-MM-DD");
+
+/** De dónde sale o con qué se verificó la ruta (SIDN, SUIT, LegalApp…). No se muestra a la persona. */
+export const FuenteSchema = z.object({
+  nombre: z.string().min(1),
+  url: z.url(),
+  consultada: FechaSchema,
 });
 
 export const RutaSchema = z.object({
@@ -34,6 +44,15 @@ export const RutaSchema = z.object({
   plantilla: z.string().optional(),
   /** false hasta que el abogado del equipo revise la ruta. */
   validado: z.boolean().default(false),
+  /** La autoridad principal, entre las puertas de src/domain/puertas.ts. */
+  puerta: z.enum(PUERTAS).default("otra"),
+  /** Otras puertas posibles para el mismo problema. */
+  puertas_alternativas: z.array(z.enum(PUERTAS)).default([]),
+  /** Frase que reconoce lo que vive la persona; va antes de la ayuda (diseño informado por el trauma). */
+  mensaje_empatico: z.string().min(1).optional(),
+  /** Última revisión del contenido (AAAA-MM-DD). */
+  fecha_revision: FechaSchema.optional(),
+  fuentes: z.array(FuenteSchema).default([]),
 });
 
 export type Ruta = Readonly<z.infer<typeof RutaSchema>>;
