@@ -158,6 +158,18 @@ h1:focus {
   caret-color: var(--color-cobalto);
 }
 
+/* 320 px y letra al 200 %: nada fija el ancho; las direcciones web largas se parten
+   y los hijos de una fila flexible pueden encogerse. */
+.compi :is(main, header, footer) > * {
+  min-width: 0;
+}
+.compi a {
+  overflow-wrap: anywhere;
+}
+.compi :is(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
 .compi[data-tema="Oscuro"] {
   color-scheme: dark;
   --color-papel: #101827;
