@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MATRIZ } from "@/domain/matriz";
-import { aRespuestaPublica } from "@/domain/respuesta-publica";
+import { RespuestaPublicaSchema, aRespuestaPublica } from "@/domain/respuesta-publica";
 import type { Resultado } from "@/domain/orientar";
 
 const ruta = MATRIZ.porId("arriendo_vivienda");
@@ -44,5 +44,33 @@ describe("aRespuestaPublica", () => {
   it("deja igual una pregunta", () => {
     const pregunta: Resultado = { tipo: "pregunta", pregunta: "¿Hay contrato?", modo: "ia", ms: 10 };
     expect(aRespuestaPublica(pregunta)).toEqual(pregunta);
+  });
+});
+
+describe("RespuestaPublicaSchema (lo que valida el cliente)", () => {
+  const ruta2 = MATRIZ.porId("arriendo_vivienda");
+  if (!ruta2) throw new Error("falta arriendo_vivienda");
+  const publica = aRespuestaPublica({
+    tipo: "ruta",
+    ruta: ruta2,
+    derivado: false,
+    urgente: false,
+    confianza: "alta",
+    resumen: null,
+    modo: "ia",
+    ms: 5,
+  });
+
+  it("acepta lo que devuelve aRespuestaPublica (ruta y pregunta)", () => {
+    expect(RespuestaPublicaSchema.safeParse(JSON.parse(JSON.stringify(publica))).success).toBe(true);
+    const pregunta = { tipo: "pregunta", pregunta: "¿Hay contrato?", modo: "ia", ms: 1 };
+    expect(RespuestaPublicaSchema.safeParse(pregunta).success).toBe(true);
+  });
+
+  it("rechaza una ruta a medias, un tipo desconocido y valores que no son objeto", () => {
+    expect(RespuestaPublicaSchema.safeParse({ tipo: "ruta", ruta: { id: "x" } }).success).toBe(false);
+    expect(RespuestaPublicaSchema.safeParse({ tipo: "otra" }).success).toBe(false);
+    expect(RespuestaPublicaSchema.safeParse(null).success).toBe(false);
+    expect(RespuestaPublicaSchema.safeParse("hola").success).toBe(false);
   });
 });

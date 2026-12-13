@@ -18,7 +18,9 @@ function lista(items: ReadonlyArray<string>): string {
  * Texto que se lee en voz alta, en el orden de la tarjeta. Sale solo de la ruta
  * validada (R1, R13): nunca de la persona ni del modelo.
  */
-export function textoParaLeer(ruta: Ruta): string {
+export function textoParaLeer(
+  ruta: Pick<Ruta, "autoridad" | "pasos" | "documentos" | "conciliacion_texto" | "por_que" | "normas">,
+): string {
   const partes = [
     `Vaya a: ${ruta.autoridad}`,
     `Qué hacer: ${lista(ruta.pasos)}.`,
