@@ -14,7 +14,7 @@ Compi: web app gratuita que dice a una persona en Colombia **a qué autoridad ac
 - Textos de interfaz en español, trato de **"usted"**, lenguaje claro (`docs/guia-lenguaje-claro.md`): frases cortas, palabras cotidianas. `npm run legibilidad` debe seguir en verde.
 - Arquitectura: `src/domain/` es puro (sin React, SDK, red ni `Date.now()`/`Math.random()`); `src/server/` lleva `server-only`; `src/app/` son rutas finas; componentes cliente en `src/components/`.
 - Prohibido `any`, `@ts-ignore`, `@ts-nocheck`, `console.log` en `src/`.
-- No mencione en código, pruebas, commits ni documentos ningún evento, concurso o evaluación externa: Compi es un software para la ciudadanía.
+- Escriba siempre sobre el producto: Compi es un software para la ciudadanía y para mejorar los procesos de atención.
 
 ## Cómo trabajar (TDD)
 1. Escriba primero la prueba que falla (rojo), luego lo mínimo para pasarla (verde).
