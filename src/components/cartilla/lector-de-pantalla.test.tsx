@@ -77,6 +77,10 @@ describe("Criterios 1 y 2: texto largo y foco en el CSS", () => {
   it("las palabras largas se parten en vez de desbordar a los lados", () => {
     expect(css).toMatch(/\.compi\s*\{[^}]*overflow-wrap:\s*break-word/);
   });
+  it("los enlaces largos se parten y nada fija un ancho en px", () => {
+    expect(css).toMatch(/\.compi a\s*\{[^}]*overflow-wrap:\s*anywhere/);
+    expect(css).not.toMatch(/(?<!max-|min-)width:\s*\d+px/);
+  });
   it("el foco tiene 2 px o más y es visible también sobre la franja azul", () => {
     expect(css).toMatch(/:focus-visible\s*\{\s*outline:\s*([3-9]|\d{2,})px solid/);
     expect(css).toMatch(/header :focus-visible\s*\{\s*outline-color/);
