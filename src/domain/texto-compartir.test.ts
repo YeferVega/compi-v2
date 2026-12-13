@@ -44,7 +44,7 @@ describe("texto para compartir (R6: solo datos de la ruta)", () => {
   });
 
   it("el texto discreto solo trae la entidad, la línea 155 y el 123", () => {
-    const t = textoDiscreto(ruta, ENLACE);
+    const t = textoDiscreto(ruta);
     expect(t).toContain("Datos de contacto");
     expect(t).toContain("Comisaría de Familia");
     expect(t).toContain("155");
@@ -55,7 +55,15 @@ describe("texto para compartir (R6: solo datos de la ruta)", () => {
 
   it("el texto discreto no dice violencia, protección, agresor ni denuncia en ninguna ruta de la matriz", () => {
     for (const r of crearMatriz(rutasJson).rutas) {
-      expect(textoDiscreto(r, ENLACE)).not.toMatch(PROHIBIDAS);
+      expect(textoDiscreto(r)).not.toMatch(PROHIBIDAS);
+    }
+  });
+
+  it("el texto discreto no lleva enlace en ninguna ruta de la matriz", () => {
+    for (const r of crearMatriz(rutasJson).rutas) {
+      const t = textoDiscreto(r);
+      expect(t).not.toContain("http");
+      expect(t).not.toContain("/r/");
     }
   });
 

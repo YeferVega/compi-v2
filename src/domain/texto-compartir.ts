@@ -25,14 +25,13 @@ export function textoWhatsApp(ruta: RutaParaCompartir, enlace: string): string {
   return lineas.join("\n");
 }
 
-/** Versión discreta: solo la entidad y las líneas de ayuda, sin decir el motivo. */
-export function textoDiscreto(ruta: RutaParaCompartir, enlace: string): string {
+/** Versión discreta: solo la entidad y las líneas de ayuda, sin motivo y sin enlace a la ruta. */
+export function textoDiscreto(ruta: RutaParaCompartir): string {
   return [
     TITULO_DISCRETO,
     ETIQUETA_PUERTA[ruta.puerta],
     "Línea 155 (orientación gratis)",
     "Emergencias: 123",
-    enlace,
   ].join("\n");
 }
 

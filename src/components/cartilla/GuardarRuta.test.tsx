@@ -103,39 +103,55 @@ describe("GuardarRuta", () => {
 
 describe("GuardarRuta discreto", () => {
   const dibujar = () => render(<GuardarRuta ruta={{ ...ruta, puerta: "comisaria" }} discreto irA={() => {}} />);
+  const PROHIBIDAS = /violencia|protecci[óo]n|agresor|denuncia/i;
 
   it("titula 'Datos de contacto' y no dice violencia, protección, agresor ni denuncia", () => {
     const { container } = dibujar();
     expect(screen.getByText("Datos de contacto")).toBeTruthy();
-    expect(container.textContent).not.toMatch(/violencia|protecci[óo]n|agresor|denuncia/i);
+    expect(container.textContent).not.toMatch(PROHIBIDAS);
   });
 
-  it("antes de copiar pide confirmar y avisa del teléfono compartido", async () => {
+  it("solo ofrece copiar los datos de contacto y WhatsApp: sin enlace, QR ni impresión", () => {
     dibujar();
-    await userEvent.click(screen.getByRole("button", { name: "Copiar enlace" }));
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Copiar datos de contacto",
+      "Enviar por WhatsApp",
+    ]);
+  });
+
+  it("antes de copiar pide confirmar; lo copiado no lleva enlace", async () => {
+    dibujar();
+    await userEvent.click(screen.getByRole("button", { name: "Copiar datos de contacto" }));
     expect(screen.getByText("Si alguien más usa este teléfono, puede ver lo que guarde.")).toBeTruthy();
     expect(escribir).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Entiendo, continuar" }));
-    expect(escribir).toHaveBeenCalledWith(ENLACE);
+    const copiado = (escribir.mock.calls[0] as unknown as [string])[0];
+    expect(copiado).toContain("155");
+    expect(copiado).not.toContain("/r/");
+    expect(copiado).not.toContain("http");
+    expect(copiado).not.toMatch(PROHIBIDAS);
   });
 
-  it("al enviar por WhatsApp pide confirmar y el texto trae solo entidad, 155 y 123", async () => {
+  it("al enviar por WhatsApp pide confirmar y el texto trae solo entidad, 155 y 123, sin /r/", async () => {
     dibujar();
     await userEvent.click(screen.getByRole("button", { name: "Enviar por WhatsApp" }));
     expect(abrir).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Entiendo, continuar" }));
-    const texto = decodeURIComponent((abrir.mock.calls[0] as [string])[0]);
+    const url = (abrir.mock.calls[0] as [string])[0];
+    expect(url).not.toContain("%2Fr%2F");
+    const texto = decodeURIComponent(url);
     expect(texto).toContain("155");
     expect(texto).toContain("123");
+    expect(texto).not.toContain("/r/");
     expect(texto).not.toContain("PASO-UNO");
-    expect(texto).not.toMatch(/violencia|protecci[óo]n|agresor|denuncia/i);
+    expect(texto).not.toMatch(PROHIBIDAS);
   });
 
-  it("imprimir también pide confirmar, y cancelar no hace nada", async () => {
+  it("cancelar no hace nada", async () => {
     dibujar();
-    await userEvent.click(screen.getByRole("button", { name: "Imprimir o guardar en PDF" }));
+    await userEvent.click(screen.getByRole("button", { name: "Copiar datos de contacto" }));
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(imprimir).not.toHaveBeenCalled();
+    expect(escribir).not.toHaveBeenCalled();
     expect(screen.queryByText("Si alguien más usa este teléfono, puede ver lo que guarde.")).toBeNull();
   });
 });

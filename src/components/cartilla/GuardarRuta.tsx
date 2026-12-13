@@ -18,7 +18,7 @@ type Accion = "copiar" | "qr" | "imprimir" | "whatsapp";
 
 interface GuardarRutaProps {
   readonly ruta: RutaParaCompartir & { readonly id: string };
-  /** Versión para la ruta de violencia: sin palabras que delaten el motivo y con aviso antes de guardar. */
+  /** Versión para la ruta de violencia: solo datos de contacto, sin enlace, QR ni impresión de la ruta, y con aviso antes de copiar o enviar. */
   readonly discreto?: boolean;
   /** Cómo ir a otra página (por defecto, el navegador). Se inyecta en las pruebas. */
   readonly irA?: (url: string) => void;
@@ -62,8 +62,8 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
     const url = enlace();
     if (accion === "copiar") {
       try {
-        await navigator.clipboard.writeText(url);
-        setAviso("Enlace copiado.");
+        await navigator.clipboard.writeText(discreto ? textoDiscreto(ruta) : url);
+        setAviso(discreto ? "Datos copiados." : "Enlace copiado.");
       } catch {
         setAviso("No se pudo copiar. Puede copiarlo desde el código QR.");
       }
@@ -76,7 +76,7 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
         setAviso("No se pudo crear el código QR.");
       }
     } else if (accion === "whatsapp") {
-      const texto = discreto ? textoDiscreto(ruta, url) : textoWhatsApp(ruta, url);
+      const texto = discreto ? textoDiscreto(ruta) : textoWhatsApp(ruta, url);
       window.open(enlaceWhatsApp(texto), "_blank", "noopener,noreferrer");
     } else if (window.location.pathname === rutaDeEnlace(codigo)) {
       window.print();
@@ -100,9 +100,9 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
         {discreto ? TITULO_DISCRETO : "Llévese su ruta"}
       </h2>
       <div className="mt-3 flex flex-col gap-3">
-        {boton("copiar", "Copiar enlace", "mas")}
-        {boton("qr", "Ver código QR", "mas")}
-        {boton("imprimir", "Imprimir o guardar en PDF", "escuchar")}
+        {boton("copiar", discreto ? "Copiar datos de contacto" : "Copiar enlace", "mas")}
+        {!discreto && boton("qr", "Ver código QR", "mas")}
+        {!discreto && boton("imprimir", "Imprimir o guardar en PDF", "escuchar")}
         {boton("whatsapp", "Enviar por WhatsApp", "compartir")}
       </div>
 
@@ -124,7 +124,7 @@ export function GuardarRuta({ ruta, discreto = false, irA = irPorDefecto }: Guar
         {aviso}
       </p>
 
-      {qr && (
+      {qr && !discreto && (
         <figure className="mt-4 flex flex-col items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- data: generado aquí, no hay nada que optimizar */}
           <img src={qr} width={240} height={240} alt="Código QR para abrir su ruta en otro teléfono" />
