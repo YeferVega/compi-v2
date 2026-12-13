@@ -59,9 +59,9 @@ Medir el acierto real del clasificador (T6.1) y publicar Compi en Vercel + Neon 
 
 ## Pasos
 - [ ] 1. T6.1 Rojo → Verde: `domain/evaluacion` (CA60) + `casos.csv` + `scripts/evaluar.mts`; correr en local con clave (gasta en Anthropic).
-- [ ] 2. Rojo → Verde: `domain/limite` (bordes de ventana, mapa acotado, `diaBogota`).
-- [ ] 3. Rojo → Verde: `server/http/limite` + rutas (CA61, CA62, CA64, CA66) y `orientacion` (CA63), con reloj fake y proveedores fake, sin red.
-- [ ] 4. Rojo → Verde: cabeceras (CA65), con una prueba sobre `headers()` y una de humo con `next start`.
+- [x] 2. Rojo → Verde: `domain/limite` (bordes de ventana, mapa acotado, `diaBogota`).
+- [x] 3. Rojo → Verde: `server/http/limite` + rutas (CA61, CA62, CA64, CA66) y `orientacion` (CA63), con reloj fake y proveedores fake, sin red.
+- [x] 4. Rojo → Verde: cabeceras (CA65), con una prueba sobre `headers()` y una de humo con `next start`.
 - [ ] 5. Verificar (`tsc`, `lint`, `test`, `build`) + `qa-auditor` + `security-reviewer`.
 - [ ] 6. **Con confirmación (acciones externas):**
   - Proyecto en Vercel (Hobby) en la región `iad1`, junto a Neon `aws-us-east-1`. Variables de Production marcadas como Sensitive: `DATABASE_URL` (compi_app), `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_STT_MODEL`, `OPENAI_TTS_MODEL`. Preview sin claves y con Vercel Authentication.
@@ -71,6 +71,9 @@ Medir el acierto real del clasificador (T6.1) y publicar Compi en Vercel + Neon 
 - [ ] 7. **Con confirmación:** desplegar → `humo` + `evaluar` (CA67). La apertura al público exige T5.1 (aviso de la Ley 1581).
 
 ## Decisiones
+- 2026-12-13 Auditorías de la capa de límites: `qa-auditor` APROBADO y `security-reviewer` APROBADO con observaciones. Corregido: el tope de concurrencia se revisa antes del límite por IP (no gasta cupo) y registra `concurrencia`. Aceptado y documentado: la IP solo es confiable detrás de Vercel; el límite y el presupuesto son por instancia, así que **el tope duro de gasto se pone en las consolas de Anthropic y OpenAI** (créditos sin recarga automática). Pendiente menor: purga del mapa una vez por ventana y agrupar IPv6 por /64.
+- 2026-12-13 Cabeceras (paso 4): `Referrer-Policy: no-referrer` en vez de `strict-origin-when-cross-origin`, para coincidir con `referrer: "no-referrer"` de `src/app/layout.tsx` (salida rápida). Se agregan `worker-src 'self'` y `manifest-src 'self'` (service worker y manifest PWA); `img-src 'self' data: blob:` cubre el QR generado en el navegador; sin `form-action` para no bloquear el enlace a wa.me; `upgrade-insecure-requests` solo fuera de desarrollo.
+- 2026-12-13 Cuerpo de `/api/transcribir`: el tope del servidor es 4 MB de audio + 64 KB (`MAX_CUERPO` en `src/server/http/transcribir.ts`), bajo los 4,5 MB de Vercel. `MAX_BYTES_AUDIO` en `src/domain/audio.ts` sigue en 5 MB: bajarlo exige tocar `domain/audio.ts` (pendiente de autorización); no cambia el comportamiento porque el cuerpo ya se corta antes.
 - 2026-12-12 Pendientes de la revisión de seguridad de las fases 4-5 (APROBADO, medios 1-2): `/api/faq` necesita límite por IP (30/min) y un tope de concurrencia; el plazo de 3 s no cancela la consulta en Neon, así que hay que poner `statement_timeout` (p. ej. 2 s) al rol `compi_lectura` y, si crece la tabla, un índice GIN `gin_trgm_ops` sobre `f_unaccent(lower(titulo))` para `word_similarity`. Baja 4: la verificación de solo lectura se memoriza por instancia.
 - 2026-12-12 Pasa a ser la Fase 7 (decisión del usuario): se ejecuta después de la Fase 6 de nuevas características, y sus límites, tope de gasto y `maxDuration` deben cubrir también `/api/asistente` y `/api/redactar`.
 - 2026-12-12 Propuesta: rate limiting con Vercel Firewall + memoria por instancia; tabla en Postgres descartada (§4); Upstash solo si hace falta — ver "Diseño".

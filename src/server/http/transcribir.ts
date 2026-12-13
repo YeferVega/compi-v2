@@ -13,8 +13,12 @@ export interface DependenciasTranscribir {
 
 /** Igual al máximo de /api/orientar. */
 const MAX_TEXTO = 2000;
-/** Holgura para las cabeceras del multipart. */
-const MAX_CUERPO = MAX_BYTES_AUDIO + 64 * 1024;
+/**
+ * Vercel corta en 4,5 MB con su propio 413 (sin JSON): el servidor corta antes, en 4 MB de audio más la
+ * holgura de las cabeceras del multipart, para que el mensaje seguro sea el nuestro.
+ */
+export const MAX_AUDIO_SERVIDOR = Math.min(MAX_BYTES_AUDIO, 4 * 1024 * 1024);
+export const MAX_CUERPO = MAX_AUDIO_SERVIDOR + 64 * 1024;
 /** El texto dictado nunca se guarda en cachés intermedias (R6). */
 const SIN_CACHE = { "cache-control": "no-store" };
 

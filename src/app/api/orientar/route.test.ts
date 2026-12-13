@@ -1,10 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/orientar/route";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST, maxDuration } from "@/app/api/orientar/route";
 
-function peticion(cuerpo: unknown, crudo = false): Request {
+// Claude falso: cuenta las llamadas al modelo y nunca toca la red.
+const parse = vi.hoisted(() => vi.fn());
+vi.mock("@/server/ia", async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import("@/server/ia")>()),
+  clienteIA: () => ({ beta: { messages: { parse } } }),
+}));
+
+function peticion(cuerpo: unknown, crudo = false, ip?: string): Request {
   return new Request("http://localhost/api/orientar", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(ip ? { "x-real-ip": ip } : {}) },
     body: crudo ? (cuerpo as string) : JSON.stringify(cuerpo),
   });
 }
@@ -83,5 +90,71 @@ describe("POST /api/orientar", () => {
   it("un caso urgente sin IA → ruta de violencia y urgente", async () => {
     const cuerpo = await (await POST(peticion({ texto: "mi pareja me pegó anoche y tengo miedo" }))).json();
     expect(cuerpo).toMatchObject({ tipo: "ruta", urgente: true, ruta: { id: "violencia_familiar" } });
+  });
+
+  it("CA66: exporta maxDuration (2 × 25 s del SDK + margen)", () => {
+    expect(maxDuration).toBe(60);
+  });
+});
+
+describe("POST /api/orientar con IA: límites (CA61, CA63, CA64)", () => {
+  const relato = { texto: "mi vecino pone musica a todo volumen hasta las 3 am" };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-13T15:00:00Z"));
+    vi.stubEnv("ANTHROPIC_API_KEY", "clave-falsa");
+    parse.mockReset();
+    parse.mockResolvedValue({
+      stop_reason: "end_turn",
+      parsed_output: {
+        ruta_id: "convivencia_vecinos",
+        confianza: "alta",
+        urgente: false,
+        pregunta_aclaratoria: null,
+        resumen: null,
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it("CA61: la llamada 16 de la misma IP en 60 s → 200 en modo respaldo sin llamar al modelo; otra IP sigue en ia; a los 60 s se reinicia", async () => {
+    for (let i = 0; i < 15; i++) {
+      expect((await (await POST(peticion(relato, false, "10.0.0.1"))).json()).modo).toBe("ia");
+    }
+    const r = await POST(peticion(relato, false, "10.0.0.1"));
+    expect(r.status).toBe(200);
+    expect((await r.json()).modo).toBe("respaldo");
+    expect(parse).toHaveBeenCalledTimes(15);
+
+    expect((await (await POST(peticion(relato, false, "10.0.0.2"))).json()).modo).toBe("ia");
+    expect(parse).toHaveBeenCalledTimes(16);
+
+    vi.setSystemTime(new Date("2026-12-13T15:01:00Z"));
+    expect((await (await POST(peticion(relato, false, "10.0.0.1"))).json()).modo).toBe("ia");
+  });
+
+  it("CA63: con el presupuesto diario agotado → respaldo y la urgencia se sigue detectando", async () => {
+    vi.stubEnv("PRESUPUESTO_DIARIO_IA", "1");
+    vi.resetModules();
+    const { POST: POSTNuevo } = await import("@/app/api/orientar/route");
+    expect((await (await POSTNuevo(peticion(relato, false, "10.0.1.1"))).json()).modo).toBe("ia");
+    const r = await POSTNuevo(peticion({ texto: "mi pareja me pegó anoche y tengo miedo" }, false, "10.0.1.2"));
+    expect(await r.json()).toMatchObject({ modo: "respaldo", urgente: true, ruta: { id: "violencia_familiar" } });
+    expect(parse).toHaveBeenCalledTimes(1);
+  });
+
+  it("CA64: al limitarse, el log no contiene la IP ni el texto de la persona", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (let i = 0; i < 16; i++) await POST(peticion({ texto: "relato muy privado de la persona" }, false, "203.0.113.50"));
+    const registro = JSON.stringify(error.mock.calls);
+    expect(registro).toContain("limite_ip");
+    expect(registro).not.toContain("203.0.113.50");
+    expect(registro).not.toContain("privado");
+    error.mockRestore();
   });
 });
