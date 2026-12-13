@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Orientador } from "@/components/Orientador";
+import { MATRIZ } from "@/domain/matriz";
 import { AlmacenFalso } from "../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../tests/respuestas-falsas";
 
@@ -116,6 +117,10 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
 describe("Orientador: fallos (CA53, CA59b)", () => {
   it("si fetch rechaza: alerta 'No hay conexión', texto conservado y botón activo", async () => {
     const u = userEvent.setup();
+    // Un TypeError (sin red) ahora orienta en el teléfono; el tiempo agotado sigue siendo un error.
+    respuestas.push(() => {
+      throw new DOMException("tiempo agotado", "TimeoutError");
+    });
     render(<Orientador />);
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toMatch(/No hay conexión/);
@@ -193,5 +198,56 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     const registrado = JSON.stringify(Object.values(espias).flatMap((e) => e.mock.calls));
     expect(registrado).not.toContain("SECRETO");
     expect(window.location.href).not.toContain("SECRETO");
+  });
+});
+
+describe("Orientador: sin conexión orienta con palabras clave", () => {
+  it("fetch lanza TypeError: tarjeta de convivencia_vecinos con el aviso de resultado aproximado", async () => {
+    const u = userEvent.setup();
+    render(<Orientador />);
+    await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
+    expect((await screen.findByRole("note")).textContent).toBe(
+      "Sin conexión: este resultado es aproximado. Si tiene dudas, hable con una persona.",
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByText(new RegExp(MATRIZ.porId("convivencia_vecinos")!.autoridad.slice(0, 12))).length).toBeGreaterThan(0);
+  });
+
+  it("sin red y con violencia: pantalla urgente con el 123", async () => {
+    const u = userEvent.setup();
+    render(<Orientador />);
+    await escribirYEnviar(u, "mi pareja me pega");
+    expect((await screen.findAllByText(/123/)).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("sin red y un relato que no coincide: Habla con una persona, con el aviso", async () => {
+    const u = userEvent.setup();
+    render(<Orientador />);
+    await escribirYEnviar(u, "zzz qqq xxx");
+    expect((await screen.findByRole("note")).textContent).toMatch(/aproximado/);
+    expect(screen.getAllByText(/persona/i).length).toBeGreaterThan(0);
+  });
+
+  it("navigator.onLine en falso: no llama a la red y orienta en el teléfono", async () => {
+    const u = userEvent.setup();
+    Object.defineProperty(navigator, "onLine", { value: false, configurable: true });
+    try {
+      render(<Orientador />);
+      await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
+      await screen.findByRole("note");
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).startsWith("/api/orientar"))).toBe(false);
+    } finally {
+      Reflect.deleteProperty(navigator, "onLine");
+    }
+  });
+
+  it("con red, un error 500 sigue mostrando el error y ninguna tarjeta aproximada", async () => {
+    const u = userEvent.setup();
+    respuestas.push(json({ error: "x" }, 500));
+    render(<Orientador />);
+    await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });
