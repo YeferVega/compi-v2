@@ -1,0 +1,47 @@
+# Integración continua: cada push y cada pull request pasan los mismos chequeos que exige la metodología
+# (tipos, lint, pruebas, build y lenguaje claro). El despliegue lo hace Vercel al recibir el push.
+# No usa secretos: la app compila y se prueba sin claves (IA, voz y base de datos son opcionales).
+name: CI
+
+on:
+  push:
+    branches: [feat/base-y-nucleo, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      # El build genera los tipos de rutas de Next (PageProps, LayoutProps) que necesita tsc.
+      - name: Build de producción
+        run: npm run build
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Lenguaje claro
+        run: npm run legibilidad
