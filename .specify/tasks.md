@@ -28,10 +28,12 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
   *Terminado (12-dic-2026):* 140 pruebas, `tsc`, `lint` y `build` en verde; `qa-auditor` APROBADO; `security-reviewer`: medios corregidos (ver `features/voz.md`).
 
 ## Fase 3: base de datos e ingesta
-- [ ] **T3.1** `Alto` (A→B→Q) Esquema Drizzle, migración inicial, roles, rollback.
-- [ ] **T3.2** `Alto` (T→B) `domain/ingesta`: Markdown → `Item[]`. *CA20.*
-- [ ] **T3.3** `Alto` (T→B→Q,S) `FirecrawlFuente` + `scripts/ingesta.mts`. *CA21, CA22.*
-- [ ] **T3.4** `Medio` Fuente de respaldo SUIT/datos.gov.co (si Firecrawl no extrae los trámites).
+- [x] **T3.1** `Alto` (A→B→Q) Esquema Drizzle, migración inicial con roles `compi_lectura` y `compi_ingesta`, y rollback probado en PGlite. *CA30.*
+- [x] **T3.2** `Alto` (T→B) `domain/ingesta`: Markdown → `Item[]`, con fixtures reales de LegalApp. *CA20, CA31, CA32.*
+- [x] **T3.3** `Alto` (T→B→Q,S) `fuenteLegalApp` (Firecrawl) + `npm run ingesta` / `npm run db:migrar`. *CA21, CA22.*
+  *Terminado en código (12-dic-2026):* 192 pruebas, `tsc`, `lint` y `build` en verde. `qa-auditor` APROBADO. `security-reviewer` APROBADO tras corregir 3 medios (ver `features/faq-legalapp.md`).
+  **Pendiente, paso 6, requiere confirmación:** rama en Neon → `db:migrar` → crear los usuarios con login para cada rol → `ingesta --escribir` → segunda corrida con 0 cambios. Una ingesta completa gasta unos 510 créditos de Firecrawl.
+- [ ] **T3.4** `Medio` Fuente de respaldo SUIT/datos.gov.co. **No hace falta por ahora:** Firecrawl sí extrae los trámites.
 
 ## Fase 4: búsqueda de la FAQ
 - [ ] **T4.1** `Medio` (T→B) `domain/faq/match` + `PgFaqRepositorio`. *CA23, CA24.*
