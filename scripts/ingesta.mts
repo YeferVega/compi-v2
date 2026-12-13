@@ -10,7 +10,7 @@
  */
 import { createHash } from "node:crypto";
 import nextEnv from "@next/env";
-import type { ContenidoRepositorio } from "@/domain/contenido";
+import type { ContenidoRepositorio, FuenteContenido } from "@/domain/contenido";
 import { ingerir } from "@/domain/ingesta/ingerir";
 import { crearContenidoPg } from "@/server/contenido-pg";
 import { dbIngesta } from "@/server/db-ingesta";
@@ -41,9 +41,19 @@ if (escribir && !hayBase) {
 const repositorioVacio: ContenidoRepositorio = { hashes: async () => new Map(), guardar: async () => {} };
 
 try {
+  // Se guardan los motivos de fallo (códigos, no contenido) para mostrarlos al final.
+  const legalApp = fuenteLegalApp(clienteFirecrawl(apiKey), { maxTramites });
+  let motivos: Readonly<Record<string, number>> = {};
+  const fuente: FuenteContenido = {
+    async capturar() {
+      const captura = await legalApp.capturar();
+      motivos = captura.motivos ?? {};
+      return captura;
+    },
+  };
   const resultado = await ingerir(
     {
-      fuente: fuenteLegalApp(clienteFirecrawl(apiKey), { maxTramites }),
+      fuente,
       repositorio: hayBase ? crearContenidoPg(dbIngesta()) : repositorioVacio,
       reloj: () => new Date(),
       hashear: (texto) => createHash("sha256").update(texto).digest("hex"),
@@ -51,11 +61,14 @@ try {
     { escribir },
   );
 
+  if (Object.keys(motivos).length > 0) console.log("Motivos de fallo:", motivos);
   if (!resultado.ok) {
     console.error(
       resultado.error === "pocos_items"
         ? `Abortado sin escribir: ${resultado.encontrados} ítems válidos (mínimo ${resultado.minimo}). ¿Cambió el sitio?`
-        : `Abortado sin escribir: fallaron ${resultado.fallos} de ${resultado.intentos} páginas. ¿Cambió el formato del sitio?`,
+        : resultado.error === "muchos_fallos"
+          ? `Abortado sin escribir: fallaron ${resultado.fallos} de ${resultado.intentos} páginas. ¿Cambió el formato del sitio?`
+          : `Abortado sin escribir: captura incompleta (${resultado.motivo}). Reintente más tarde o revise el sitio.`,
     );
     process.exit(2);
   }

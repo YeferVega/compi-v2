@@ -109,6 +109,29 @@ describe("ingerir (R9)", () => {
     expect(mem.filas.size).toBe(0);
   });
 
+  it("R9: los fallos se miden sobre páginas pedidas: una página con muchos ítems no los diluye", async () => {
+    const mem = contenidoEnMemoria();
+    // Como la corrida real: el glosario trae 419 ítems en 1 página; 76 de ~205 páginas fallaron (37 %).
+    const captura = { items: lote(551), fallos: Array.from({ length: 76 }, (_, i) => `https://x/${i}`), paginas: 205 };
+    const r = await ingerir(
+      { fuente: { capturar: async () => captura }, repositorio: mem.repositorio, reloj, hashear },
+      { escribir: true },
+    );
+    expect(r).toMatchObject({ ok: false, error: "muchos_fallos", fallos: 76, intentos: 205 });
+    expect(mem.filas.size).toBe(0);
+  });
+
+  it("R9: una captura incompleta (listado cortado, límite de velocidad) aborta sin escribir", async () => {
+    const mem = contenidoEnMemoria();
+    const captura = { items: lote(551), fallos: [], paginas: 205, incompleta: "listado" };
+    const r = await ingerir(
+      { fuente: { capturar: async () => captura }, repositorio: mem.repositorio, reloj, hashear },
+      { escribir: true },
+    );
+    expect(r).toEqual({ ok: false, error: "captura_incompleta", motivo: "listado" });
+    expect(mem.filas.size).toBe(0);
+  });
+
   it("R9: con pocos fallos (1 de 11 ≈ 9 %) sigue", async () => {
     const mem = contenidoEnMemoria();
     const r = await ingerir({ fuente: fuente(lote(10), ["https://x/1"]), repositorio: mem.repositorio, reloj, hashear }, { escribir: true });

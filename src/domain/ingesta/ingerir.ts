@@ -35,7 +35,8 @@ export interface ResumenIngesta {
 export type ResultadoIngesta =
   | { readonly ok: true; readonly escrito: boolean; readonly resumen: ResumenIngesta }
   | { readonly ok: false; readonly error: "pocos_items"; readonly encontrados: number; readonly minimo: number }
-  | { readonly ok: false; readonly error: "muchos_fallos"; readonly fallos: number; readonly intentos: number };
+  | { readonly ok: false; readonly error: "muchos_fallos"; readonly fallos: number; readonly intentos: number }
+  | { readonly ok: false; readonly error: "captura_incompleta"; readonly motivo: string };
 
 /**
  * Captura → valida → deduplica → compara hashes → guarda solo lo nuevo o cambiado.
@@ -44,6 +45,8 @@ export type ResultadoIngesta =
 export async function ingerir(deps: DependenciasIngesta, opciones: { escribir: boolean }): Promise<ResultadoIngesta> {
   const minimo = deps.minimo ?? MINIMO_ITEMS;
   const captura = await deps.fuente.capturar();
+  // Una captura cortada a mitad haría pasar por "ausentes" lo que no se alcanzó a leer: no se escribe.
+  if (captura.incompleta) return { ok: false, error: "captura_incompleta", motivo: captura.incompleta };
 
   const validos: ItemContenido[] = [];
   let invalidos = 0;
@@ -61,7 +64,8 @@ export async function ingerir(deps: DependenciasIngesta, opciones: { escribir: b
 
   // Un cambio de formato en una sola sección (p. ej. los trámites) no baja del mínimo global,
   // pero sí dispara los fallos: se aborta antes de sobrescribir con contenido degradado.
-  const intentos = captura.items.length + captura.fallos.length;
+  // Se mide sobre páginas, no ítems: el glosario trae cientos de ítems en una sola página.
+  const intentos = captura.paginas ?? captura.items.length + captura.fallos.length;
   if (captura.fallos.length / intentos > MAXIMO_FALLOS) {
     return { ok: false, error: "muchos_fallos", fallos: captura.fallos.length, intentos };
   }

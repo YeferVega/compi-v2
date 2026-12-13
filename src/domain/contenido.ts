@@ -37,8 +37,14 @@ export type ItemGuardado = ItemContenido & {
 export interface CapturaContenido {
   /** Sin validar: la fuente es externa. */
   readonly items: readonly unknown[];
-  /** Páginas que no se pudieron leer (se informan, no abortan por sí solas). */
+  /** Páginas que no se pudieron leer (se informan; muchas abortan la ingesta, R9). */
   readonly fallos: readonly string[];
+  /** Páginas pedidas (sin contar reintentos): base del porcentaje de fallos. */
+  readonly paginas?: number;
+  /** Motivo → cantidad (código HTTP o tipo de error), para diagnosticar sin registrar contenido. */
+  readonly motivos?: Readonly<Record<string, number>>;
+  /** La captura se detuvo antes de terminar (p. ej. listado cortado): no se debe escribir (R9). */
+  readonly incompleta?: string;
 }
 
 /** Puerto de lectura de la plataforma (Firecrawl, SUIT…). */
