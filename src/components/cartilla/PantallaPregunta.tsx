@@ -74,7 +74,7 @@ export function PantallaPregunta({
       <label htmlFor={ids.campo} className="mt-6 mb-2 block font-bold">
         Su respuesta
       </label>
-      <BotonGrabar onTexto={onAgregar} campoRef={respuestaRef} onEstado={onEstadoVoz} puedeEnviar={respuesta.trim().length > 0}>
+      <BotonGrabar onTexto={onAgregar} campoRef={respuestaRef} onEstado={onEstadoVoz}>
         <textarea
           id={ids.campo}
           ref={respuestaRef}
@@ -83,7 +83,7 @@ export function PantallaPregunta({
           onChange={(e) => onEscribir(e.target.value)}
           rows={3}
           autoComplete="off"
-          className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 pr-20 [field-sizing:content]"
+          className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 [field-sizing:content]"
         />
       </BotonGrabar>
       {estadoVivo}

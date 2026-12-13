@@ -59,7 +59,7 @@ export function PantallaInicio({
       </p>
 
       <div className="mt-4">
-        <BotonGrabar onTexto={onAgregar} campoRef={relatoRef} onEstado={onEstadoVoz} puedeEnviar={texto.trim().length > 0 && !cargando}>
+        <BotonGrabar onTexto={onAgregar} campoRef={relatoRef} onEstado={onEstadoVoz}>
           <textarea
             ref={relatoRef}
             aria-labelledby={ids.titulo}
@@ -69,7 +69,7 @@ export function PantallaInicio({
             onChange={(e) => onEscribir(e.target.value)}
             placeholder="Ej.: El señor del arriendo no me devuelve el depósito…"
             rows={3}
-            className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 pr-20 [field-sizing:content] placeholder:text-suave"
+            className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 [field-sizing:content] placeholder:text-suave"
           />
         </BotonGrabar>
       </div>

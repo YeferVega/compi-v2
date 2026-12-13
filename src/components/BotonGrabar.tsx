@@ -17,16 +17,13 @@ export function BotonGrabar({
   onTexto,
   campoRef,
   onEstado,
-  puedeEnviar = false,
   children,
 }: {
   onTexto: (texto: string) => void;
   /** Campo de texto al que pasa el foco si la persona prefiere escribir o se alcanza el límite. */
   campoRef: RefObject<HTMLTextAreaElement | null>;
   onEstado?: (estado: EstadoGrabacion) => void;
-  /** Con texto listo, el botón de acción pasa de micrófono a "Enviar" (envía el formulario). */
-  puedeEnviar?: boolean;
-  /** El campo de texto: el botón de acción queda dentro, en su esquina. */
+  /** La caja de texto: se oculta mientras se dicta y vuelve con el texto al terminar. */
   children?: ReactNode;
 }) {
   const alTeclado = useCallback(() => campoRef.current?.focus(), [campoRef]);
@@ -74,6 +71,13 @@ export function BotonGrabar({
 
   useEffect(() => onEstado?.(grabacion.estado), [grabacion.estado, onEstado]);
 
+  // Al terminar de dictar vuelve la caja de texto: el cursor va ahí para leer y corregir.
+  const estadoAnterior = useRef(grabacion.estado);
+  useEffect(() => {
+    if (estadoAnterior.current !== "listo" && grabacion.estado === "listo") campoRef.current?.focus();
+    estadoAnterior.current = grabacion.estado;
+  }, [grabacion.estado, campoRef]);
+
 
   if (!grabacion.disponible) {
     return (
@@ -88,6 +92,8 @@ export function BotonGrabar({
   const grabando = grabacion.estado === "grabando";
 
   const transcribiendo = grabacion.estado === "transcribiendo";
+  /** Dictando: se ve solo el botón grande; si no, solo la caja de texto. */
+  const dictando = grabando || transcribiendo;
 
   function alTocar() {
     if (grabando) return grabacion.detener();
@@ -104,51 +110,48 @@ export function BotonGrabar({
 
   function preferirEscribir() {
     setMostrarAviso(false);
+    if (dictando) grabacion.cancelar();
     campoRef.current?.focus();
   }
 
-  const REDONDO =
-    "grid size-14 shrink-0 place-items-center rounded-full border-2 border-primary transition-colors duration-150 focus-visible:outline-offset-4 disabled:opacity-70";
-
-  // Botón de acción: con texto, "Enviar"; sin texto (o grabando), el micrófono.
-  const accion =
-    puedeEnviar && grabacion.estado === "listo" ? (
-      <button type="submit" className={`${REDONDO} bg-primary text-primary-foreground hover:bg-cobalto-hondo`}>
-        <Pictograma nombre="derecha" tamano={28} />
-        <span className="sr-only">Enviar</span>
-      </button>
-    ) : (
-      <button
-        type="button"
-        onClick={alTocar}
-        aria-pressed={grabando}
-        disabled={transcribiendo}
-        className={`${REDONDO} hover:bg-primary hover:text-primary-foreground ${
-          grabando ? "bg-primary text-primary-foreground motion-safe:animate-pulse" : "bg-background text-primary"
-        }`}
-      >
-        <Pictograma nombre="microfono" tamano={28} />
-        <span className="sr-only">
-          {grabando ? "Grabando… toque para terminar" : transcribiendo ? "Pasando su voz a texto…" : "Hablar"}
-        </span>
-      </button>
-    );
-
   return (
     <div className="flex flex-col gap-3">
-      {children ? (
-        <div className="relative">
-          {children}
-          <div className="absolute right-2 bottom-2">{accion}</div>
+      <div hidden={dictando}>{children}</div>
+
+      {dictando ? (
+        <div className="flex flex-col items-center gap-3 py-2">
+          <button
+            type="button"
+            onClick={alTocar}
+            aria-pressed={grabando}
+            disabled={transcribiendo}
+            className={`grid size-24 place-items-center rounded-full border-4 border-primary transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-offset-4 disabled:opacity-70 ${
+              grabando ? "bg-primary text-primary-foreground motion-safe:animate-pulse" : "bg-background text-primary"
+            }`}
+          >
+            <Pictograma nombre="microfono" tamano={48} />
+            <span className="sr-only">{grabando ? "Grabando… toque para terminar" : "Pasando su voz a texto…"}</span>
+          </button>
+          <p aria-hidden="true" className="text-center font-bold">
+            {grabando ? "Grabando… toque el micrófono para terminar" : "Pasando su voz a texto…"}
+          </p>
+          {grabando && (
+            <button type="button" onClick={preferirEscribir} className={claseBoton({ variante: "enlace" })}>
+              {AVISO_VOZ.rechazar}
+            </button>
+          )}
         </div>
       ) : (
-        accion
-      )}
-      {(grabando || transcribiendo) && (
-        <p aria-hidden="true" className="flex items-center gap-2 font-bold text-primary">
-          <Pictograma nombre="microfono" tamano={20} />
-          {grabando ? "Grabando… toque el micrófono para terminar" : "Pasando su voz a texto…"}
-        </p>
+        <button
+          type="button"
+          onClick={alTocar}
+          className={claseBoton({ variante: "contorno", tamano: "secundario", hueco: 2, extra: "group" })}
+        >
+          <span className="grid size-10 place-items-center rounded-full border-2 border-primary text-primary transition-colors duration-150 group-hover:bg-primary group-hover:text-primary-foreground">
+            <Pictograma nombre="microfono" tamano={24} />
+          </span>
+          Hablar en vez de escribir
+        </button>
       )}
       <p className="text-suave">{AVISO_VOZ.linea}</p>
 

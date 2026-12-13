@@ -74,6 +74,7 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
   const iniciar = useCallback(async () => {
     setError(null);
     setBloqueado(false);
+    descartar.current = false;
     if (!puedeGrabar) {
       if (dictado.disponible) dictado.iniciar();
       else setError("Su teléfono no permite grabar aquí. Use el micrófono del teclado.");
@@ -122,6 +123,12 @@ export function useGrabacion(alTerminar: (texto: string) => void, alPasarAlTecla
     estado: dictado.escuchando ? ("grabando" as const) : estado,
     error: error ?? dictado.error,
     bloqueado,
+    /** Corta la grabación sin transcribir nada ("Prefiero escribir"). */
+    cancelar: () => {
+      descartar.current = true;
+      detener();
+      setEstado("listo");
+    },
     iniciar,
     detener,
   };
