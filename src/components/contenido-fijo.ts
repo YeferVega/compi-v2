@@ -40,3 +40,17 @@ export const AVISO_VOZ = {
   aceptar: "Entiendo, quiero hablar",
   rechazar: "Prefiero escribir",
 } as const;
+
+/**
+ * Desplegable de la pantalla de inicio: qué pasa con lo que la persona escribe o dice (R6, Ley 1581).
+ * Pendiente de revisión del abogado.
+ */
+export const CUIDADO_DATOS = {
+  titulo: "Cómo cuidamos lo que escribe",
+  parrafos: [
+    "No guardamos lo que usted escribe ni lo que dice. Un servicio de inteligencia artificial (Claude, de Anthropic) lo lee solo para entender su caso.",
+    "Si usted habla en vez de escribir, su voz se envía a OpenAI o al servicio de voz de su teléfono (Google o Apple) para pasarla a texto. No la guardamos.",
+    "Si alguien se acerca, toque «Salir rápido», arriba. Compi se cierra y abre otra página.",
+    "No le pedimos su nombre ni su cédula. La Ley 1581 de 2012 protege sus datos.",
+  ],
+} as const;

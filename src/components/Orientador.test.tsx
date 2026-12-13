@@ -36,8 +36,8 @@ afterEach(() => {
 });
 
 async function escribirYEnviar(u: ReturnType<typeof userEvent.setup>, texto = RELATO) {
-  await u.type(screen.getByLabelText(/escríbalo aquí/i), texto);
-  await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+  await u.type(screen.getByLabelText(/qué le está pasando/i), texto);
+  await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
 }
 
 describe("Orientador: flujo y foco (CA55, CA59b)", () => {
@@ -95,9 +95,9 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     await u.click(await screen.findByRole("button", { name: "Consultar otro problema" }));
-    const h2 = await screen.findByRole("heading", { name: "Cuéntenos qué le pasó" });
+    const h2 = await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
     expect(document.activeElement).toBe(h2);
-    expect((screen.getByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
   });
 });
 
@@ -107,8 +107,8 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toMatch(/No hay conexión/);
-    expect((screen.getByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement).value).toBe(RELATO);
-    expect((screen.getByRole("button", { name: "Buscar a dónde ir" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe(RELATO);
+    expect((screen.getByRole("button", { name: "Ver a dónde ir" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("una respuesta que no pasa el esquema no muestra tarjeta y sí un error", async () => {
@@ -127,7 +127,7 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toBe("El texto es muy largo");
-    await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+    await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/No pudimos orientarle/));
     expect(document.body.textContent).not.toContain("traza");
   });
@@ -136,8 +136,8 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta()));
     render(<Orientador />);
-    await u.type(screen.getByLabelText(/escríbalo aquí/i), RELATO);
-    const boton = screen.getByRole("button", { name: "Buscar a dónde ir" });
+    await u.type(screen.getByLabelText(/qué le está pasando/i), RELATO);
+    const boton = screen.getByRole("button", { name: "Ver a dónde ir" });
     await u.dblClick(boton);
     await screen.findByRole("heading", { name: "Vaya a" });
     expect(cuerpos).toHaveLength(1);

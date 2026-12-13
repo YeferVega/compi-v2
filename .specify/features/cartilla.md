@@ -57,7 +57,7 @@ No aplica a datos ni contratos: no se tocan la BD ni `api/`, y `RespuestaPublica
 ## Pasos (TDD; cada corte deja la app funcionando: `tsc`, `lint`, `test`, `build`)
 - [x] 1. Base: `globals.css`, `layout`, `Pictograma`, `claseBoton`, `Rotulo`, `Desplegable`, `lectura`, `Ajustes` y `Marco` envuelven al Orientador actual (CA77, CA78).
 - [x] 2. `salir.ts` + `BotonSalirRapido` + Shift + registros en voz y grabación (CA70, CA71).
-- [ ] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
+- [x] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
 - [ ] 4. Pregunta (CA55, CA76, parte de CA80).
 - [ ] 5. Tarjeta y Remisión; se retiran `TarjetaRuta`, `BarraAccesibilidad` y `preferencias` (CA53, CA56, CA58, CA59, CA80).
 - [ ] 6. Urgente + `contenido-fijo.ts` (CA54 enmendado, CA72) y CA75, CA79 sobre el flujo completo.

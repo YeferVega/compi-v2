@@ -86,7 +86,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const cajaDeRelato = () => screen.getByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement;
+const cajaDeRelato = () => screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement;
 const salir = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole("button", { name: /salir rápido/i }));
 
 describe("Salida rápida (CA70)", () => {
@@ -110,7 +110,7 @@ describe("Salida rápida (CA70)", () => {
     siguientes.push(() => new Promise<Response>((r) => (soltar = r)));
     render(<Orientador />);
     await u.type(cajaDeRelato(), RELATO);
-    await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+    await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await waitFor(() => expect(senales).toHaveLength(1));
     await salir(u);
     expect(senales[0]?.aborted).toBe(true);
@@ -134,12 +134,12 @@ describe("Salida rápida (CA70)", () => {
     siguientes.push(json(respuestaRuta()));
     render(<Orientador />);
     await u.type(cajaDeRelato(), RELATO);
-    await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+    await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await u.click(await screen.findByRole("button", { name: "Léamelo" }));
     await salir(u);
     expect(pausas).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(SITIO_NEUTRO);
-    await screen.findByRole("heading", { level: 2, name: /Cuéntenos qué le pasó/i });
+    await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
   });
 
   it("desde la pregunta vuelve al inicio sin conservar nada", async () => {
@@ -147,10 +147,10 @@ describe("Salida rápida (CA70)", () => {
     siguientes.push(json(respuestaPregunta()));
     render(<Orientador />);
     await u.type(cajaDeRelato(), RELATO);
-    await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+    await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await screen.findByRole("heading", { level: 2, name: /PREGUNTA-UNICA/ });
     await salir(u);
-    expect((await screen.findByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement).value).toBe("");
+    expect((await screen.findByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
   });
 
   it("CA71: Shift tres veces seguidas sale; otra tecla no", async () => {

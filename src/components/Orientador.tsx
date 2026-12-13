@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BotonGrabar } from "@/components/BotonGrabar";
+import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { consultaRelacionadas } from "@/components/consulta-relacionadas";
 import { MensajeError } from "@/components/Controles";
 import {
@@ -13,16 +12,10 @@ import {
 import { CLAVE_AVISO } from "@/components/aviso-voz";
 import { BotonSalirRapido } from "@/components/cartilla/BotonSalirRapido";
 import { Marco } from "@/components/cartilla/Marco";
+import { PantallaInicio, PieInicio } from "@/components/cartilla/PantallaInicio";
 import { crearDetectorShift, registrarAlSalir, salirRapido } from "@/components/cartilla/salir";
 import { TarjetaRuta } from "@/components/TarjetaRuta";
 import type { EstadoGrabacion } from "@/components/useGrabacion";
-
-const EJEMPLOS = [
-  { etiqueta: "Arriendo", inicio: "Tengo un problema con el arriendo: " },
-  { etiqueta: "Me deben plata", inicio: "Me deben plata: " },
-  { etiqueta: "Cuota de alimentos", inicio: "Necesito la cuota de alimentos para mi hijo: " },
-  { etiqueta: "Problema con un vecino", inicio: "Tengo un problema con un vecino: " },
-];
 
 const TIEMPO_MAXIMO_MS = 30_000;
 
@@ -98,10 +91,14 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     return () => window.removeEventListener("keydown", alTecla);
   }, []);
 
-  const envolver = (contenido: ReactNode) => <Marco franjaDerecha={<BotonSalirRapido />}>{contenido}</Marco>;
+  const envolver = (contenido: ReactNode, pie?: ReactNode) => (
+    <Marco franjaDerecha={<BotonSalirRapido />} pie={pie}>
+      {contenido}
+    </Marco>
+  );
 
   const estadoVivo = (
-    <p role="status" className="min-h-[1.5em] font-semibold text-enlace">
+    <p role="status" className="mt-2 min-h-[1.5em] font-bold text-primary">
       {cargando
         ? "Buscando a dónde ir…"
         : estadoVoz === "grabando"
@@ -111,7 +108,11 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
             : ""}
     </p>
   );
-  const mensajeError = error && <MensajeError>{error}</MensajeError>;
+  const mensajeError = error && (
+    <div className="mt-2">
+      <MensajeError>{error}</MensajeError>
+    </div>
+  );
 
   if (pantalla.tipo === "ruta") {
     const consulta = consultaRelacionadas(pantalla.respuesta);
@@ -174,75 +175,23 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     );
   }
 
-  function enviarRelato(e: FormEvent) {
-    e.preventDefault();
-    enviar({ tipo: "ENVIAR" });
-  }
-
   return envolver(
-    <div className="flex flex-1 flex-col">
-      <form className="flex flex-col" onSubmit={enviarRelato}>
-        <section className="banda-azul">
-          <div className="contenedor flex flex-col gap-6 pt-10 pb-12">
-            <h2 ref={titulo} tabIndex={-1} className="titular">
-              Cuéntenos qué le pasó
-            </h2>
-            <p className="text-xl">
-              Con sus propias palabras. Le decimos <strong className="font-bold text-acento">a qué entidad ir</strong> y
-              qué llevar.
-            </p>
-            <BotonGrabar
-              onTexto={(t) => enviar({ tipo: "AGREGAR_TEXTO", texto: t })}
-              campoRef={relatoRef}
-              onEstado={setEstadoVoz}
-            />
-          </div>
-        </section>
-
-        <div className="contenedor flex flex-col gap-5 pt-10 pb-12">
-          <label htmlFor="relato" className="etiqueta text-enlace">
-            O escríbalo aquí
-          </label>
-          <textarea
-            id="relato"
-            ref={relatoRef}
-            value={estado.texto}
-            onChange={(e) => enviar({ tipo: "ESCRIBIR", texto: e.target.value })}
-            rows={4}
-            maxLength={2000}
-            aria-describedby="aviso-privacidad"
-            className="campo"
-          />
-          <p id="aviso-privacidad" className="-mt-2 text-base text-texto-suave">
-            No escriba nombres, cédulas ni direcciones.
-          </p>
-
-          <button type="submit" disabled={cargando} className="boton-principal">
-            Buscar a dónde ir
-          </button>
-          {estadoVivo}
-          {mensajeError}
-
-          <fieldset className="mt-2">
-            <legend className="etiqueta text-enlace">O empiece con un tema</legend>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {EJEMPLOS.map((ej) => (
-                <button
-                  key={ej.etiqueta}
-                  type="button"
-                  className="opcion"
-                  onClick={() => enviar({ tipo: "ESCRIBIR", texto: ej.inicio })}
-                >
-                  <span aria-hidden="true" className="font-bold">
-                    &gt;
-                  </span>
-                  {ej.etiqueta}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-      </form>
-    </div>,
+    <PantallaInicio
+      tituloRef={titulo}
+      relatoRef={relatoRef}
+      texto={estado.texto}
+      cargando={cargando}
+      estadoVivo={estadoVivo}
+      mensajeError={mensajeError}
+      onEscribir={(texto) => enviar({ tipo: "ESCRIBIR", texto })}
+      onAgregar={(texto) => enviar({ tipo: "AGREGAR_TEXTO", texto })}
+      onEnviar={() => enviar({ tipo: "ENVIAR" })}
+      onSituacion={(texto) => {
+        enviar({ tipo: "ESCRIBIR", texto });
+        enviar({ tipo: "ENVIAR" });
+      }}
+      onEstadoVoz={setEstadoVoz}
+    />,
+    <PieInicio cargando={cargando} />,
   );
 }

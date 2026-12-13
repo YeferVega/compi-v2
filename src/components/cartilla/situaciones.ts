@@ -1,0 +1,23 @@
+import type { NombrePictograma } from "./Pictograma";
+
+export interface Situacion {
+  readonly etiqueta: string;
+  readonly pictograma: NombrePictograma;
+}
+
+/**
+ * Situaciones en palabras cotidianas. Tocar una envía este mismo texto a /api/orientar (1 a 2000 caracteres),
+ * igual que si la persona lo escribiera. Cada pictograma tiene un solo significado en todo el flujo.
+ * Si el texto de "daño" no sale urgente sin IA, se ajusta el texto, nunca el clasificador (CA74).
+ */
+export const SITUACIONES: readonly Situacion[] = [
+  { etiqueta: "Me deben plata", pictograma: "plata" },
+  { etiqueta: "Problema con el arriendo", pictograma: "casa" },
+  { etiqueta: "No me pagan la cuota de alimentos de mi hijo", pictograma: "familia" },
+  { etiqueta: "El vecino hace mucho ruido", pictograma: "ruido" },
+];
+
+export const SITUACION_DANO: Situacion = {
+  etiqueta: "Alguien de mi casa me hace daño o me da miedo",
+  pictograma: "ayuda",
+};
