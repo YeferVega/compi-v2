@@ -1,0 +1,19 @@
+/* Al imprimir solo sale el borrador: primero la hoja del aviso y, aparte, el documento. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .borrador-impresion,
+  .borrador-impresion * {
+    visibility: visible;
+  }
+  .borrador-impresion {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  .borrador-impresion .hoja-aviso {
+    break-after: page;
+  }
+}
