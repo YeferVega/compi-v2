@@ -1,5 +1,6 @@
 "use client";
 
+import { registrarAlSalir } from "@/components/cartilla/salir";
 import { textoParaLeer } from "@/domain/voz";
 import type { RutaPublica } from "@/domain/respuesta-publica";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -15,6 +16,7 @@ interface Reconocedor {
   onend: (() => void) | null;
   start(): void;
   stop(): void;
+  abort(): void;
 }
 type ConstructorReconocedor = new () => Reconocedor;
 
@@ -31,7 +33,7 @@ const sinSuscripcion = () => () => {};
 function useHayVoz() {
   return useSyncExternalStore(
     sinSuscripcion,
-    () => "speechSynthesis" in window,
+    () => Boolean(window.speechSynthesis),
     () => false,
   );
 }
@@ -79,6 +81,8 @@ export function useDictado(alTerminar: (texto: string) => void) {
   }, [alTerminar]);
 
   useEffect(() => () => reconocedor.current?.stop(), []);
+  // Salir rápido descarta el dictado en curso: abort() no entrega un resultado final después de salir.
+  useEffect(() => registrarAlSalir(() => reconocedor.current?.abort()), []);
 
   return { disponible, escuchando, error, iniciar, detener };
 }
@@ -118,6 +122,8 @@ export function useLectura() {
   }, []);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // Salir rápido calla la voz del teléfono.
+  useEffect(() => registrarAlSalir(() => window.speechSynthesis?.cancel()), []);
 
   return { disponible, leyendo, leer, detener };
 }
@@ -171,6 +177,15 @@ export function useLeerRuta(ruta: Pick<RutaPublica, "id" | "autoridad" | "pasos"
   }, [url, sintesis, lectura, ruta]);
 
   useEffect(() => () => audio.current?.pause(), []);
+  // Salir rápido calla el audio del servidor.
+  useEffect(
+    () =>
+      registrarAlSalir(() => {
+        audio.current?.pause();
+        audio.current = null;
+      }),
+    [],
+  );
 
   return {
     disponible: sintesis || servidorListo,
@@ -290,6 +305,7 @@ export function useLectorPagina() {
   }, [estado, parar]);
 
   useEffect(() => () => lector.current?.parar(), []);
+  useEffect(() => registrarAlSalir(() => lector.current?.parar()), []);
 
   return { disponible, estado, iniciar, pausar, continuar, parar };
 }

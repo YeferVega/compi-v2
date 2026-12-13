@@ -55,18 +55,19 @@ No aplica a datos ni contratos: no se tocan la BD ni `api/`, y `RespuestaPublica
 - **CA80 (R1)** DADO una ruta con textos únicos ENTONCES cada texto jurídico visible en la Tarjeta, la Remisión o la Urgente está en `ruta` o en `contenido-fijo.ts`, y en la Pregunta el único botón de opción es "No sé".
 
 ## Pasos (TDD; cada corte deja la app funcionando: `tsc`, `lint`, `test`, `build`)
-- [ ] 1. Base: `globals.css`, `layout`, `Pictograma`, `claseBoton`, `Rotulo`, `Desplegable`, `lectura`, `Ajustes` y `Marco` envuelven al Orientador actual (CA77, CA78).
-- [ ] 2. `salir.ts` + `BotonSalirRapido` + Shift + registros en voz y grabación (CA70, CA71).
-- [ ] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
-- [ ] 4. Pregunta (CA55, CA76, parte de CA80).
-- [ ] 5. Tarjeta y Remisión; se retiran `TarjetaRuta`, `BarraAccesibilidad` y `preferencias` (CA53, CA56, CA58, CA59, CA80).
-- [ ] 6. Urgente + `contenido-fijo.ts` (CA54 enmendado, CA72) y CA75, CA79 sobre el flujo completo.
+- [x] 1. Base: `globals.css`, `layout`, `Pictograma`, `claseBoton`, `Rotulo`, `Desplegable`, `lectura`, `Ajustes` y `Marco` envuelven al Orientador actual (CA77, CA78).
+- [x] 2. `salir.ts` + `BotonSalirRapido` + Shift + registros en voz y grabación (CA70, CA71).
+- [x] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
+- [x] 4. Pregunta (CA55, CA76, parte de CA80).
+- [x] 5. Tarjeta y Remisión; se retiran `TarjetaRuta`, `BarraAccesibilidad` y `preferencias` (CA53, CA56, CA58, CA59, CA80).
+- [x] 6. Urgente + `contenido-fijo.ts` (CA54 enmendado, CA72) y CA75, CA79 sobre el flujo completo.
 - [ ] 7. Comparación visual, luego `qa-auditor` + `security-reviewer` (privacidad y salida rápida) y actualizar `tasks.md`.
 
 ## Comparación visual con la referencia (manual)
 Se corren la referencia (`npm run dev -- -p 3001` en el clon) y Compi (`:3000`). En Chrome, con el modo dispositivo, se toman capturas lado a lado a **375×667** y **1280×800** de: Inicio, Inicio con error, Pregunta, Tarjeta (desplegables abiertos), Remisión, Urgente, panel de Ajustes, Oscuro, alto contraste y letra al 160 %. Lista de revisión: color de la franja y del 123, fuente Atkinson, radios de 6 px, bordes de 2 px, chips en 1 columna por debajo de 480 px, pictogramas, pie fijo, foco visible y salida rápida en todas las pantallas. Las diferencias aceptadas son las de "Lo que no se porta" y el orden de la tarjeta.
 
 ## Decisiones
+- 2026-12-12 Auditorías: `qa-auditor` APROBADO (sin regresión de lógica) y `security-reviewer` APROBADO con observaciones. Corregido: `Referrer-Policy: no-referrer` (el sitio al que lleva salir rápido no sabe que venía de Compi); Shift mantenido (teclas repetidas) no activa la salida; el dictado se descarta con `abort()` al salir; "Léamelo" restaurado en la pantalla urgente (la tarjeta anterior lo tenía); restauradas las aserciones perdidas de la barra (límites de la letra, anuncio `role=status`, "Escuchar la página" solo con síntesis, que además destapó un fallo real: `"speechSynthesis" in window` era true con el valor vacío). Queda para la revisión punto por punto: "Habla con una persona" (CA56, forma "tú"), que `npm run legibilidad` mida `contenido-fijo.ts`, y CSP completa (Fase 7).
 - 2026-12-12 Solo la capa visual; el reducer y las API no cambian — decisión del usuario.
 - 2026-12-12 Trato de "usted" en todos los textos portados — decisión del usuario (constitución §8).
 - 2026-12-12 Orden de la tarjeta de la constitución, no el de la referencia — si chocan, gana la constitución.
@@ -74,3 +75,5 @@ Se corren la referencia (`npm run dev -- -p 3001` en el clon) y Compi (`:3000`).
 - 2026-12-12 Preferencias solo en memoria y se borra `compi-preferencias` — menos rastro en teléfonos compartidos. **Requiere decisión del usuario.**
 - 2026-12-12 Líneas 141, 122 y Línea Púrpura (Bogotá, WhatsApp): se recomienda publicar solo 123 y 155 (ya aceptadas) hasta que el abogado valide las demás. **Requiere decisión del usuario y validación del abogado.**
 - 2026-12-12 ¿Borrar `compi-aviso-voz` al salir rápido? Se recomienda sí: si se borra, el aviso vuelve a salir, que es lo seguro. **Requiere decisión del usuario.**
+- 2026-12-12 (implementación) Cortes 5 y 6 se confirmaron juntos. Quedó pendiente: `scripts/legibilidad.mts` debe medir también `contenido-fijo.ts` (hoy lo cubre `texto.test.ts`, CA79); la comparación visual manual y las auditorías del paso 7.
+- 2026-12-12 (implementación) "Escuchar la página" se conservó dentro del panel de Ajustes (no se pierde funcionalidad). El `h2` "Vaya a" precede al `h1` con la autoridad para no cambiar el orden comprobado en CA53.

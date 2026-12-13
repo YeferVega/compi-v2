@@ -36,8 +36,8 @@ afterEach(() => {
 });
 
 async function escribirYEnviar(u: ReturnType<typeof userEvent.setup>, texto = RELATO) {
-  await u.type(screen.getByLabelText(/escríbalo aquí/i), texto);
-  await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+  await u.type(screen.getByLabelText(/qué le está pasando/i), texto);
+  await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
 }
 
 describe("Orientador: flujo y foco (CA55, CA59b)", () => {
@@ -46,12 +46,14 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     respuestas.push(json(respuestaPregunta()), json(respuestaRuta()));
     render(<Orientador />);
     await escribirYEnviar(u);
-    const h2 = await screen.findByRole("heading", { level: 2, name: /PREGUNTA-UNICA/ });
-    expect(document.activeElement).toBe(h2);
+    const h1 = await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA/ });
+    expect(document.activeElement).toBe(h1);
     await u.click(screen.getByRole("button", { name: "No sé" }));
     await screen.findByRole("heading", { level: 2, name: "Vaya a" });
     expect(cuerpos[1]?.respuestas).toEqual([{ pregunta: "¿PREGUNTA-UNICA hay contrato?", respuesta: "No sé" }]);
-    expect(document.activeElement?.textContent).toBe("Vaya a");
+    // CA59b enmendado: el foco va al h1 nuevo (la autoridad), ya no a un h2.
+    expect(document.activeElement?.tagName).toBe("H1");
+    expect(document.activeElement?.textContent).toContain("AUTORIDAD-UNICA");
   });
 
   it("si llega una tercera pregunta con 2 respuestas enviadas, no la envía y muestra 'Hable con una persona'", async () => {
@@ -95,9 +97,9 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     await u.click(await screen.findByRole("button", { name: "Consultar otro problema" }));
-    const h2 = await screen.findByRole("heading", { name: "Cuéntenos qué le pasó" });
+    const h2 = await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
     expect(document.activeElement).toBe(h2);
-    expect((screen.getByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
   });
 });
 
@@ -107,8 +109,8 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toMatch(/No hay conexión/);
-    expect((screen.getByLabelText(/escríbalo aquí/i) as HTMLTextAreaElement).value).toBe(RELATO);
-    expect((screen.getByRole("button", { name: "Buscar a dónde ir" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe(RELATO);
+    expect((screen.getByRole("button", { name: "Ver a dónde ir" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("una respuesta que no pasa el esquema no muestra tarjeta y sí un error", async () => {
@@ -127,7 +129,7 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     render(<Orientador />);
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toBe("El texto es muy largo");
-    await u.click(screen.getByRole("button", { name: "Buscar a dónde ir" }));
+    await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/No pudimos orientarle/));
     expect(document.body.textContent).not.toContain("traza");
   });
@@ -136,8 +138,8 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta()));
     render(<Orientador />);
-    await u.type(screen.getByLabelText(/escríbalo aquí/i), RELATO);
-    const boton = screen.getByRole("button", { name: "Buscar a dónde ir" });
+    await u.type(screen.getByLabelText(/qué le está pasando/i), RELATO);
+    const boton = screen.getByRole("button", { name: "Ver a dónde ir" });
     await u.dblClick(boton);
     await screen.findByRole("heading", { name: "Vaya a" });
     expect(cuerpos).toHaveLength(1);
@@ -157,15 +159,15 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
   });
 
   it.each([
-    ["urgente", respuestaRuta({ urgente: true })],
-    ["derivada", respuestaRuta({ derivado: true })],
-  ])("con una tarjeta %s no se monta la FAQ", async (_n, r) => {
+    ["urgente", respuestaRuta({ urgente: true }), /Lo que usted vive/],
+    ["derivada", respuestaRuta({ derivado: true }), /Una persona puede ayudarle gratis/],
+  ])("con una tarjeta %s no se monta la FAQ", async (_n, r, titulo) => {
     const u = userEvent.setup();
     respuestas.push(json(r));
     const relacionadas = vi.fn(() => <p>FAQ</p>);
     render(<Orientador relacionadas={relacionadas} />);
     await escribirYEnviar(u);
-    await screen.findByRole("heading", { name: "Vaya a" });
+    await screen.findByRole("heading", { name: titulo });
     expect(relacionadas).not.toHaveBeenCalled();
   });
 

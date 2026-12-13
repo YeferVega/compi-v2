@@ -1,211 +1,300 @@
 @import "tailwindcss";
 
 /*
- * Compi: bloques de color sólido, letra legible y modo noche.
- * Reglas de diseño y fuentes: docs/guia-lenguaje-claro.md
- *
- * Los colores son variables que cambian con el tema (data-tema en <html>).
- * Contraste medido (WCAG), día / noche:
- *   texto sobre fondo 15,8 / 15,6 · texto suave 7,3 / 9,7 · enlaces 7,4 / 9,0
- *   texto sobre banda 7,7 / 14,6 · acento sobre banda 5,8 / 10,9
- *   botón principal 7,7 / 9,1 · alerta 7,3 / 9,9
- * El acento lima nunca va sobre fondo claro (1,3:1).
+ * Compi usa la paleta Cartilla (más abajo). Reglas de diseño y lenguaje: docs/guia-lenguaje-claro.md
  */
-@theme inline {
-  --color-fondo: var(--fondo);
-  --color-superficie: var(--superficie);
-  --color-texto: var(--texto);
-  --color-texto-suave: var(--texto-suave);
-  --color-primario: var(--primario);
-  --color-primario-hover: var(--primario-hover);
-  --color-sobre-primario: var(--sobre-primario);
-  --color-enlace: var(--enlace);
-  --color-banda: var(--banda);
-  --color-sobre-banda: var(--sobre-banda);
-  --color-sobre-banda-suave: var(--sobre-banda-suave);
-  --color-acento: var(--acento);
-  --color-aviso: var(--aviso);
-  --color-sobre-aviso: var(--sobre-aviso);
-  --color-borde: var(--borde);
-  --color-borde-fuerte: var(--borde-fuerte);
-  --color-alerta: var(--alerta);
-  --color-sobre-alerta: var(--sobre-alerta);
-  --color-alerta-texto: var(--alerta-texto);
-  --color-pie: var(--pie);
-  --color-sobre-pie: var(--sobre-pie);
-  --color-desactivado: var(--desactivado);
-  --color-resaltado: var(--resaltado);
-  --font-sans: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+/* Enlace para saltar al contenido, visible solo con el teclado. */
+.saltar {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  transform: translateY(-6rem);
+  border-radius: 6px;
+  background: #f6c343;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  color: #1b1b1f;
+}
+.saltar:focus {
+  transform: translateY(0);
 }
 
-:root {
-  color-scheme: light;
-  --fondo: #fbfaf7; /* claro pero no blanco puro (BDA) */
-  --superficie: #ffffff;
-  --texto: #1f1f1f;
-  --texto-suave: #545454;
-  --primario: #0026ff;
-  --primario-hover: #001ccc;
-  --sobre-primario: #ffffff;
-  --enlace: #0026ff;
-  --banda: #0026ff;
-  --sobre-banda: #ffffff;
-  --sobre-banda-suave: #c9d1ff;
-  --acento: #96f67d;
-  --aviso: #96f67d;
-  --sobre-aviso: #1f1f1f;
-  --borde: #8c9bff;
-  --borde-fuerte: #0026ff;
-  --alerta: #b00020;
-  --sobre-alerta: #ffffff;
-  --alerta-texto: #b00020;
-  --pie: #111111;
-  --sobre-pie: #ffffff;
-  --desactivado: #5c6170;
-  --resaltado: #fff3a3;
-  --foco: #0026ff;
+/* Bloque que se está leyendo en voz alta ("Escuchar la página"). */
+.leyendo-ahora {
+  background: var(--color-resalta, #f6c343);
+  color: var(--color-tinta, #1b1b1f);
+  box-shadow: 0 0 0 6px var(--color-resalta, #f6c343);
+  border-radius: 4px;
 }
 
-/* Modo noche: gris azulado, no negro puro (evita halos con astigmatismo). */
-html[data-tema="oscuro"] {
-  color-scheme: dark;
-  --fondo: #121420;
-  --superficie: #1b1e2e;
-  --texto: #ececf1;
-  --texto-suave: #b8bccb;
-  --primario: #a3b1ff;
-  --primario-hover: #c3ccff;
-  --sobre-primario: #0d1030;
-  --enlace: #a3b1ff;
-  --banda: #0a1a7a;
-  --sobre-banda: #ffffff;
-  --sobre-banda-suave: #c9d1ff;
-  --acento: #96f67d;
-  --aviso: #1f3b1a;
-  --sobre-aviso: #e6ffe0;
-  --borde: #5d67a8;
-  --borde-fuerte: #a3b1ff;
-  --alerta: #8c0018;
-  --sobre-alerta: #ffffff;
-  --alerta-texto: #ff9aa5;
-  --pie: #0b0c14;
-  --sobre-pie: #ececf1;
-  --desactivado: #4a4f63;
-  --resaltado: #4a4100;
-  --foco: #a3b1ff;
+/* ===== Cartilla (T6.1): paleta, marco y ajustes de lectura ===== */
+
+/* Cartilla de adultos: blanco, tinta, cobalto, resaltador amarillo; rojo solo para emergencias.
+   Escena: celular a pleno día, en la calle o en una oficina: modo claro, alto contraste. */
+@theme {
+  --color-papel: #ffffff;
+  --color-tinta: #1b1b1f;
+  --color-suave: #55555f;
+  --color-cobalto: #1f4fd1;
+  --color-cobalto-hondo: #173da6;
+  --color-resalta: #f6c343;
+  --color-renglon: #c9d8f2;
+  --color-alerta: #b3261e;
+  --color-alerta-hondo: #8c1d17;
+
+  /* Nombres semánticos de shadcn/ui, apuntando a la paleta Cartilla:
+     cualquier componente que se agregue después nace con el mundo correcto. */
+  --color-background: var(--color-papel);
+  --color-foreground: var(--color-tinta);
+  --color-primary: var(--color-cobalto);
+  --color-primary-foreground: var(--color-papel);
+  --color-muted-foreground: var(--color-suave);
+  --color-accent: var(--color-renglon);
+  --color-border: var(--color-tinta);
+  --color-input: var(--color-tinta);
+  --color-ring: var(--color-cobalto);
+  --color-destructive: var(--color-alerta);
+  --radius-md: 6px;
+
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+
+  /* Solo dos tamaños: la jerarquía la lleva el peso. */
+  --text-cuerpo: 1.1875rem;
+  --text-cuerpo--line-height: 1.5;
+  --text-titulo: 1.875rem;
+  --text-titulo--line-height: 1.15;
 }
 
-/* Tamaño de letra: todo está en rem, así que crece todo junto. */
-html {
-  font-size: 112.5%; /* 18 px */
-}
-html[data-letra="1"] {
-  font-size: 131.25%; /* 21 px */
-}
-html[data-letra="2"] {
-  font-size: 150%; /* 24 px */
-}
-html[data-letra="3"] {
-  font-size: 175%; /* 28 px */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: var(--text-cuerpo);
+    line-height: 1.5;
+    caret-color: var(--color-cobalto);
+  }
+
+  ::selection {
+    background: var(--color-resalta);
+    color: var(--color-tinta);
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
 }
 
-body {
-  background: var(--fondo);
-  color: var(--texto);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-}
-
-/* Foco siempre visible. Sobre las bandas de color, en lima. */
+/* Foco visible fuera de las capas: el CSS sin capa gana a cualquier utilidad, así el anillo
+   cobalto nunca hereda el color del texto (blanco sobre un botón cobalto = invisible). */
 :focus-visible {
-  outline: 4px solid var(--foco);
+  outline: 3px solid var(--color-cobalto);
   outline-offset: 3px;
+  border-radius: 6px;
 }
-.banda-azul :focus-visible,
-.banda-alerta :focus-visible {
-  outline-color: var(--acento);
+
+header :focus-visible {
+  outline-color: var(--color-resalta);
 }
-[tabindex="-1"]:focus {
+
+h1:focus {
   outline: none;
 }
 
-/* Bloque que se está leyendo en voz alta. */
-.leyendo-ahora {
-  background: var(--resaltado);
-  color: var(--texto);
-  box-shadow: 0 0 0 6px var(--resaltado);
-  border-radius: 4px;
-}
-.banda-azul .leyendo-ahora,
-.banda-alerta .leyendo-ahora {
-  background: var(--sobre-banda);
-  color: #1f1f1f;
-  box-shadow: 0 0 0 6px var(--sobre-banda);
-}
-
 @layer components {
-  .banda-azul {
-    @apply bg-banda text-sobre-banda;
-  }
-  .banda-alerta {
-    @apply bg-alerta text-sobre-alerta;
-  }
-  .contenedor {
-    @apply mx-auto w-full max-w-[38rem] px-5;
+  /* El resaltador de la profesora: subraya una sola palabra clave por pantalla. */
+  .resaltado {
+    background: linear-gradient(transparent 58%, var(--color-resalta) 58%);
+    color: inherit;
+    padding: 0 0.08em;
   }
 
-  /* Tipografía: pesada pero en minúsculas (las mayúsculas se leen peor). */
-  .titular {
-    @apply text-[2.1rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl;
-  }
-  .etiqueta {
-    @apply text-base font-bold;
-  }
-
-  /* Botones en píldora, mínimo 56 px de alto */
-  .boton-principal {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primario px-8 py-3 text-lg font-bold text-sobre-primario hover:bg-primario-hover disabled:cursor-not-allowed disabled:bg-desactivado disabled:text-white;
-  }
-  .boton-claro {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-sobre-banda px-8 py-3 text-lg font-bold text-[#0026ff] hover:bg-acento hover:text-[#1f1f1f] disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .boton-contorno {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-current px-8 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  /* Botón pequeño de la barra de accesibilidad y de acciones secundarias */
-  .boton-chico {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border-2 border-current px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .opcion {
-    @apply flex min-h-14 w-full items-center gap-3 rounded-[20px] border border-borde bg-superficie px-5 py-3 text-left text-lg font-semibold text-enlace hover:border-borde-fuerte hover:bg-primario hover:text-sobre-primario;
-  }
-
-  .tarjeta {
-    @apply rounded-[20px] border border-borde bg-superficie p-6;
-  }
-  .tarjeta-titulo {
-    @apply text-xl font-extrabold text-enlace;
-  }
-
-  .campo {
-    @apply w-full rounded-[20px] border-2 border-borde-fuerte bg-superficie p-4 text-lg text-texto placeholder:text-texto-suave;
-  }
-
-  .enlace {
-    @apply font-bold text-enlace underline decoration-2 underline-offset-4 hover:text-primario-hover;
-  }
-
-  .saltar {
-    @apply absolute top-2 left-2 z-10 -translate-y-24 rounded-full bg-acento px-5 py-2 font-bold text-[#1f1f1f] focus:translate-y-0;
+  /* Campo con renglones de cuaderno: cada línea de texto cae sobre su renglón. */
+  .campo-renglones {
+    --renglon-alto: 2.375rem;
+    line-height: var(--renglon-alto);
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    min-height: calc(var(--renglon-alto) * 3 + 0.5rem);
+    background-image: repeating-linear-gradient(
+      transparent 0 calc(var(--renglon-alto) - 2px),
+      var(--color-renglon) calc(var(--renglon-alto) - 2px) var(--renglon-alto)
+    );
+    background-position: 0 0.25rem;
+    background-attachment: local;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Las preferencias solo viven en esta página. Los alias se resuelven en el
+   mismo elemento que la paleta para que también cambien los controles. */
+.compi {
+  --color-background: var(--color-papel);
+  --color-foreground: var(--color-tinta);
+  --color-primary: var(--color-cobalto);
+  --color-primary-foreground: var(--color-papel);
+  --color-muted-foreground: var(--color-suave);
+  --color-accent: var(--color-renglon);
+  --color-input: var(--color-tinta);
+  --color-border: var(--color-tinta);
+  color-scheme: light;
+  font-size: var(--text-cuerpo);
+  /* break-word corta solo palabras que no caben; anywhere encogía todo a una letra por línea. */
+  overflow-wrap: break-word;
+  caret-color: var(--color-cobalto);
+}
+
+.compi[data-tema="Oscuro"] {
+  color-scheme: dark;
+  --color-papel: #101827;
+  --color-tinta: #f5f7ff;
+  --color-suave: #c5cfdf;
+  --color-cobalto: #a7c6ff;
+  --color-cobalto-hondo: #d4e3ff;
+  --color-resalta: #775300;
+  --color-renglon: #40516d;
+}
+
+.compi[data-contraste="true"] {
+  --color-tinta: black;
+  --color-suave: black;
+  --color-cobalto: #002e99;
+  --color-renglon: #8490a3;
+}
+
+.compi[data-contraste="true"][data-tema="Oscuro"] {
+  --color-papel: black;
+  --color-tinta: white;
+  --color-suave: white;
+  --color-cobalto: #c8deff;
+  --color-renglon: #40516d;
+}
+
+.compi header :focus-visible { outline-color: #f6c343; }
+.compi header button:hover { color: #173da6; }
+.compi > :is(header, main, footer), .ajustes {
+  filter: brightness(var(--brillo));
+  background-color: var(--color-papel);
+}
+.compi > header { background-color: #1f4fd1; }
+
+.acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.acciones > :nth-child(2):not(.engranaje) { grid-column: 1 / -1; }
+.engranaje { grid-area: 1 / 2; }
+.ajustes {
+  margin: auto;
+  width: min(28rem, 100% - 24px);
+  max-height: calc(100dvh - 32px);
+  border-radius: 14px;
+  color: var(--color-tinta);
+  accent-color: var(--color-cobalto);
+  overscroll-behavior: contain;
+}
+.ajustes::backdrop { background: rgb(5 15 37 / 65%); }
+html:has(.ajustes[open]) { overflow: hidden; }
+@media (max-height: 520px) {
+  .compi > footer, .ajustes > div:first-child { position: static; }
+}
+
+/* Deja espacio para cerrar el panel incluso con la letra ampliada. */
+#titulo-ajustes { font-size: min(var(--text-titulo), 8vw); }
+.compi :focus-visible { scroll-margin-block: 5rem 12rem; }
+
+/* ---------- Ajustes del teléfono (iOS y Android) ---------- */
+
+/* Tema "Automático": sigue el modo oscuro del teléfono. */
+@media (prefers-color-scheme: dark) {
+  .compi[data-tema="Automático"] {
+    color-scheme: dark;
+    --color-papel: #101827;
+    --color-tinta: #f5f7ff;
+    --color-suave: #c5cfdf;
+    --color-cobalto: #a7c6ff;
+    --color-cobalto-hondo: #d4e3ff;
+    --color-resalta: #775300;
+    --color-renglon: #40516d;
+  }
+  .compi[data-tema="Automático"][data-contraste="true"] {
+    --color-papel: black;
+    --color-tinta: white;
+    --color-suave: white;
+    --color-cobalto: #c8deff;
+    --color-renglon: #40516d;
+  }
+}
+
+/* "Aumentar contraste" del teléfono equivale a activar Alto contraste en el panel. */
+@media (prefers-contrast: more) {
+  .compi {
+    --color-tinta: black;
+    --color-suave: black;
+    --color-cobalto: #002e99;
+    --color-renglon: #8490a3;
+  }
+  .compi[data-tema="Oscuro"] {
+    --color-papel: black;
+    --color-tinta: white;
+    --color-suave: white;
+    --color-cobalto: #c8deff;
+    --color-renglon: #40516d;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  .compi[data-tema="Automático"] {
+    --color-papel: black;
+    --color-tinta: white;
+    --color-suave: white;
+    --color-cobalto: #c8deff;
+    --color-renglon: #40516d;
+  }
+}
+
+/* Colores forzados (Windows, algunos lectores): los fondos desaparecen, así que
+   los controles y el resaltador necesitan bordes y subrayado para seguir viéndose. */
+@media (forced-colors: active) {
+  .compi .cb:not(.cb-enlace),
+  .compi textarea,
+  .compi input[type="checkbox"] {
+    border: 2px solid ButtonText;
+  }
+  .resaltado {
+    background: none;
+    text-decoration: underline 3px;
+    text-underline-offset: 4px;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .compi > :is(header, main, footer),
+  .ajustes {
+    filter: none;
+  }
+}
+
+/* Tamaño de texto de iPhone (Dynamic Type): solo Safari en iOS lo entrega así.
+   Todo se mide en rem, así que la letra del teléfono y A+ se suman. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
   }
 }
 
