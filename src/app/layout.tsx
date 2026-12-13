@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { RegistrarSW } from "@/components/RegistrarSW";
 import "./globals.css";
 
 // Diseñada por el Braille Institute para baja visión: distingue I, l, 1, 0 y O.
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#contenido" className="saltar">
           Saltar al contenido
         </a>
+        <RegistrarSW />
         {children}
       </body>
     </html>
