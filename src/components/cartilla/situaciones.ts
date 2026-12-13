@@ -26,3 +26,13 @@ export const SITUACION_DANO: Situacion = {
 export function pictogramaDeSituacion(texto: string): NombrePictograma {
   return [...SITUACIONES, SITUACION_DANO].find((s) => s.etiqueta === texto.trim())?.pictograma ?? "puerta";
 }
+
+const PICTOGRAMA_RUTA: Readonly<Record<string, NombrePictograma>> = {
+  arriendo_vivienda: "casa",
+  deuda_me_deben: "plata",
+  alimentos: "familia",
+  convivencia_vecinos: "ruido",
+};
+
+/** El mismo dibujo de la situación vuelve en la tarjeta de su ruta; el resto usa la puerta. */
+export const pictogramaDeRuta = (id: string): NombrePictograma => PICTOGRAMA_RUTA[id] ?? "puerta";

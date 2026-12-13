@@ -22,6 +22,17 @@ export const AVISO_DERIVACION =
 export const HABLA_CON_PERSONA = {
   titulo: "Habla con una persona",
   texto: "En las Casas de Justicia y en los consultorios jurídicos de las universidades le orientan gratis.",
+  /** Personas reales a quienes acudir en la pantalla de remisión. Pendiente de revisión del abogado. */
+  opciones: [
+    { nombre: "Casa de Justicia", descripcion: "Le orientan gratis y le dicen a dónde ir." },
+    {
+      nombre: "Consultorio jurídico de una universidad",
+      descripcion: "Estudiantes de derecho le orientan gratis.",
+    },
+    { nombre: "Personería municipal", descripcion: "Le explican sus derechos y los trámites." },
+  ],
+  /** Ruta sin validar por el abogado, dentro del desplegable. */
+  enRevision: "Un abogado todavía revisa esta orientación. Si tiene dudas, hable con una persona.",
 } as const;
 
 /** Aviso visible siempre (constitución §3: orientación, no asesoría). Pendiente de revisión del abogado. */
@@ -49,8 +60,43 @@ export const CUIDADO_DATOS = {
   titulo: "Cómo cuidamos lo que escribe",
   parrafos: [
     "No guardamos lo que usted escribe ni lo que dice. Un servicio de inteligencia artificial (Claude, de Anthropic) lo lee solo para entender su caso.",
-    "Si usted habla en vez de escribir, su voz se envía a OpenAI o al servicio de voz de su teléfono (Google o Apple) para pasarla a texto. No la guardamos.",
+    "Si usted habla, su voz se envía a OpenAI o al servicio de voz de su teléfono (Google o Apple). Allí la pasan a texto. Nosotros no la guardamos.",
     "Si alguien se acerca, toque «Salir rápido», arriba. Compi se cierra y abre otra página.",
     "No le pedimos su nombre ni su cédula. La Ley 1581 de 2012 protege sus datos.",
   ],
+} as const;
+
+/**
+ * Pantalla de ruta urgente (R2): la acogida va primero y sin preguntas.
+ * Pendiente de revisión del abogado: todo este bloque.
+ */
+export const URGENTE = {
+  acogida: "Lo que usted vive es serio y no es su culpa. Aquí le decimos cómo pedir ayuda ahora.",
+  emergencia: { antes: "Si está en peligro ahora,", accion: "llame al 123", numero: "123" },
+  lineasTitulo: "Líneas gratis para orientarle:",
+  /**
+   * Solo se publican la 123 y la 155 (ya estaban aceptadas).
+   * Pendiente de validación del abogado, NO publicadas: 141 (ICBF), 122 (Fiscalía) y la Línea Púrpura de Bogotá.
+   */
+  lineas: [
+    {
+      numero: "155",
+      nombre: "Línea 155",
+      descripcion: "Orientación gratis para mujeres víctimas de violencia.",
+    },
+  ],
+  llevar: "Si puede, lleve:",
+  otroProblema: "Consultar otro problema",
+} as const;
+
+/** Desplegable "Cómo navegar más seguro" de la ruta urgente. Pendiente de revisión del abogado. */
+export const NAVEGAR_SEGURO = {
+  titulo: "Cómo navegar más seguro",
+  intro: "Si alguien se acerca, toque «Salir rápido», arriba. Compi se cierra y abre otra página.",
+  consejos: [
+    "Use una pestaña privada o de incógnito: no guarda lo que usted busca.",
+    "Si puede, use un celular o computador que no sea de su casa, por ejemplo el de una biblioteca.",
+    "No borre todo su historial de golpe: puede llamar la atención. Borre solo las páginas de Compi.",
+  ],
+  cierre: "Compi no guarda lo que usted escribe ni lo que dice.",
 } as const;

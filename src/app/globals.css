@@ -1,187 +1,32 @@
 @import "tailwindcss";
 
 /*
- * Compi: bloques de color sólido, letra legible y modo noche.
- * Reglas de diseño y fuentes: docs/guia-lenguaje-claro.md
- *
- * Los colores son variables que cambian con el tema (data-tema en <html>).
- * Contraste medido (WCAG), día / noche:
- *   texto sobre fondo 15,8 / 15,6 · texto suave 7,3 / 9,7 · enlaces 7,4 / 9,0
- *   texto sobre banda 7,7 / 14,6 · acento sobre banda 5,8 / 10,9
- *   botón principal 7,7 / 9,1 · alerta 7,3 / 9,9
- * El acento lima nunca va sobre fondo claro (1,3:1).
+ * Compi usa la paleta Cartilla (más abajo). Reglas de diseño y lenguaje: docs/guia-lenguaje-claro.md
  */
-@theme inline {
-  --color-fondo: var(--fondo);
-  --color-superficie: var(--superficie);
-  --color-texto: var(--texto);
-  --color-texto-suave: var(--texto-suave);
-  --color-primario: var(--primario);
-  --color-primario-hover: var(--primario-hover);
-  --color-sobre-primario: var(--sobre-primario);
-  --color-enlace: var(--enlace);
-  --color-banda: var(--banda);
-  --color-sobre-banda: var(--sobre-banda);
-  --color-sobre-banda-suave: var(--sobre-banda-suave);
-  --color-acento: var(--acento);
-  --color-aviso: var(--aviso);
-  --color-sobre-aviso: var(--sobre-aviso);
-  --color-borde: var(--borde);
-  --color-borde-fuerte: var(--borde-fuerte);
-  --color-sobre-alerta: var(--sobre-alerta);
-  --color-alerta-texto: var(--alerta-texto);
-  --color-pie: var(--pie);
-  --color-sobre-pie: var(--sobre-pie);
-  --color-desactivado: var(--desactivado);
-  --color-resaltado: var(--resaltado);
+
+/* Enlace para saltar al contenido, visible solo con el teclado. */
+.saltar {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  transform: translateY(-6rem);
+  border-radius: 6px;
+  background: #f6c343;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  color: #1b1b1f;
+}
+.saltar:focus {
+  transform: translateY(0);
 }
 
-:root {
-  color-scheme: light;
-  --fondo: #fbfaf7; /* claro pero no blanco puro (BDA) */
-  --superficie: #ffffff;
-  --texto: #1f1f1f;
-  --texto-suave: #545454;
-  --primario: #0026ff;
-  --primario-hover: #001ccc;
-  --sobre-primario: #ffffff;
-  --enlace: #0026ff;
-  --banda: #0026ff;
-  --sobre-banda: #ffffff;
-  --sobre-banda-suave: #c9d1ff;
-  --acento: #96f67d;
-  --aviso: #96f67d;
-  --sobre-aviso: #1f1f1f;
-  --borde: #8c9bff;
-  --borde-fuerte: #0026ff;
-  --alerta: #b00020;
-  --sobre-alerta: #ffffff;
-  --alerta-texto: #b00020;
-  --pie: #111111;
-  --sobre-pie: #ffffff;
-  --desactivado: #5c6170;
-  --resaltado: #fff3a3;
-  --foco: #0026ff;
-}
-
-body {
-  background: var(--fondo);
-  color: var(--texto);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-}
-
-/* Foco siempre visible. Sobre las bandas de color, en lima. */
-:focus-visible {
-  outline: 4px solid var(--foco);
-  outline-offset: 3px;
-}
-.banda-azul :focus-visible,
-.banda-alerta :focus-visible {
-  outline-color: var(--acento);
-}
-[tabindex="-1"]:focus {
-  outline: none;
-}
-
-/* Bloque que se está leyendo en voz alta. */
+/* Bloque que se está leyendo en voz alta ("Escuchar la página"). */
 .leyendo-ahora {
-  background: var(--resaltado);
-  color: var(--texto);
-  box-shadow: 0 0 0 6px var(--resaltado);
+  background: var(--color-resalta, #f6c343);
+  color: var(--color-tinta, #1b1b1f);
+  box-shadow: 0 0 0 6px var(--color-resalta, #f6c343);
   border-radius: 4px;
-}
-.banda-azul .leyendo-ahora,
-.banda-alerta .leyendo-ahora {
-  background: var(--sobre-banda);
-  color: #1f1f1f;
-  box-shadow: 0 0 0 6px var(--sobre-banda);
-}
-
-@layer components {
-  .banda-azul {
-    @apply bg-banda text-sobre-banda;
-  }
-  .banda-alerta {
-    @apply bg-alerta text-sobre-alerta;
-  }
-  .contenedor {
-    @apply mx-auto w-full max-w-[38rem] px-5;
-  }
-
-  /* Tipografía: pesada pero en minúsculas (las mayúsculas se leen peor). */
-  .titular {
-    @apply text-[2.1rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl;
-  }
-  .etiqueta {
-    @apply text-base font-bold;
-  }
-
-  /* Botones en píldora, mínimo 56 px de alto */
-  .boton-principal {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-primario px-8 py-3 text-lg font-bold text-sobre-primario hover:bg-primario-hover disabled:cursor-not-allowed disabled:bg-desactivado disabled:text-white;
-  }
-  .boton-claro {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-sobre-banda px-8 py-3 text-lg font-bold text-[#0026ff] hover:bg-acento hover:text-[#1f1f1f] disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .boton-contorno {
-    @apply inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-current px-8 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  /* Botón pequeño de la barra de accesibilidad y de acciones secundarias */
-  .boton-chico {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border-2 border-current px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .opcion {
-    @apply flex min-h-14 w-full items-center gap-3 rounded-[20px] border border-borde bg-superficie px-5 py-3 text-left text-lg font-semibold text-enlace hover:border-borde-fuerte hover:bg-primario hover:text-sobre-primario;
-  }
-
-  .tarjeta {
-    @apply rounded-[20px] border border-borde bg-superficie p-6;
-  }
-  .tarjeta-titulo {
-    @apply text-xl font-extrabold text-enlace;
-  }
-
-  .campo {
-    @apply w-full rounded-[20px] border-2 border-borde-fuerte bg-superficie p-4 text-lg text-texto placeholder:text-texto-suave;
-  }
-
-  .enlace {
-    @apply font-bold text-enlace underline decoration-2 underline-offset-4 hover:text-primario-hover;
-  }
-
-  .saltar {
-    @apply absolute top-2 left-2 z-10 -translate-y-24 rounded-full bg-acento px-5 py-2 font-bold text-[#1f1f1f] focus:translate-y-0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Al imprimir un documento, solo sale el documento. */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #documento-imprimible,
-  #documento-imprimible * {
-    visibility: visible;
-  }
-  #documento-imprimible {
-    position: absolute;
-    inset: 0;
-    border: 0;
-    padding: 0;
-    background: #fff;
-    color: #000;
-    font-size: 12pt;
-  }
 }
 
 /* ===== Cartilla (T6.1): paleta, marco y ajustes de lectura ===== */
@@ -450,5 +295,25 @@ html:has(.ajustes[open]) { overflow: hidden; }
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html {
     font: -apple-system-body;
+  }
+}
+
+/* Al imprimir un documento, solo sale el documento. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #documento-imprimible,
+  #documento-imprimible * {
+    visibility: visible;
+  }
+  #documento-imprimible {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
   }
 }

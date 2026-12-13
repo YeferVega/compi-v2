@@ -13,10 +13,12 @@ import { CLAVE_AVISO } from "@/components/aviso-voz";
 import { BotonSalirRapido } from "@/components/cartilla/BotonSalirRapido";
 import { Marco } from "@/components/cartilla/Marco";
 import { PantallaInicio, PieInicio } from "@/components/cartilla/PantallaInicio";
+import { PantallaUrgente } from "@/components/cartilla/PantallaUrgente";
+import { PantallaRemision } from "@/components/cartilla/PantallaRemision";
+import { PantallaTarjeta, PieTarjeta } from "@/components/cartilla/PantallaTarjeta";
 import { PantallaPregunta, PiePregunta } from "@/components/cartilla/PantallaPregunta";
 import { pictogramaDeSituacion } from "@/components/cartilla/situaciones";
 import { crearDetectorShift, registrarAlSalir, salirRapido } from "@/components/cartilla/salir";
-import { TarjetaRuta } from "@/components/TarjetaRuta";
 import type { EstadoGrabacion } from "@/components/useGrabacion";
 
 const TIEMPO_MAXIMO_MS = 30_000;
@@ -118,13 +120,27 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   );
 
   if (pantalla.tipo === "ruta") {
-    const consulta = consultaRelacionadas(pantalla.respuesta);
+    const r = pantalla.respuesta;
+    const reiniciar = () => enviar({ tipo: "REINICIAR" });
+    // La urgencia tiene prioridad sobre la derivación (CA5).
+    if (r.urgente) {
+      return (
+        <Marco franjaDerecha={<BotonSalirRapido />} discreto sinPie>
+          <PantallaUrgente tituloRef={titulo} respuesta={r} onReiniciar={reiniciar} />
+        </Marco>
+      );
+    }
+    if (r.derivado) {
+      return envolver(<PantallaRemision tituloRef={titulo} respuesta={r} />, <PieTarjeta onReiniciar={reiniciar} />);
+    }
+    const consulta = consultaRelacionadas(r);
     return envolver(
-      <TarjetaRuta
-        respuesta={pantalla.respuesta}
-        onReiniciar={() => enviar({ tipo: "REINICIAR" })}
+      <PantallaTarjeta
+        tituloRef={titulo}
+        respuesta={r}
         relacionadas={consulta !== null && relacionadas ? relacionadas(consulta) : undefined}
       />,
+      <PieTarjeta onReiniciar={reiniciar} />,
     );
   }
 

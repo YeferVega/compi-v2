@@ -59,8 +59,8 @@ No aplica a datos ni contratos: no se tocan la BD ni `api/`, y `RespuestaPublica
 - [x] 2. `salir.ts` + `BotonSalirRapido` + Shift + registros en voz y grabación (CA70, CA71).
 - [x] 3. Inicio + `situaciones.ts` (CA73, CA74, CA50–52, CA57).
 - [x] 4. Pregunta (CA55, CA76, parte de CA80).
-- [ ] 5. Tarjeta y Remisión; se retiran `TarjetaRuta`, `BarraAccesibilidad` y `preferencias` (CA53, CA56, CA58, CA59, CA80).
-- [ ] 6. Urgente + `contenido-fijo.ts` (CA54 enmendado, CA72) y CA75, CA79 sobre el flujo completo.
+- [x] 5. Tarjeta y Remisión; se retiran `TarjetaRuta`, `BarraAccesibilidad` y `preferencias` (CA53, CA56, CA58, CA59, CA80).
+- [x] 6. Urgente + `contenido-fijo.ts` (CA54 enmendado, CA72) y CA75, CA79 sobre el flujo completo.
 - [ ] 7. Comparación visual, luego `qa-auditor` + `security-reviewer` (privacidad y salida rápida) y actualizar `tasks.md`.
 
 ## Comparación visual con la referencia (manual)
@@ -74,3 +74,5 @@ Se corren la referencia (`npm run dev -- -p 3001` en el clon) y Compi (`:3000`).
 - 2026-12-12 Preferencias solo en memoria y se borra `compi-preferencias` — menos rastro en teléfonos compartidos. **Requiere decisión del usuario.**
 - 2026-12-12 Líneas 141, 122 y Línea Púrpura (Bogotá, WhatsApp): se recomienda publicar solo 123 y 155 (ya aceptadas) hasta que el abogado valide las demás. **Requiere decisión del usuario y validación del abogado.**
 - 2026-12-12 ¿Borrar `compi-aviso-voz` al salir rápido? Se recomienda sí: si se borra, el aviso vuelve a salir, que es lo seguro. **Requiere decisión del usuario.**
+- 2026-12-12 (implementación) Cortes 5 y 6 se confirmaron juntos. Quedó pendiente: `scripts/legibilidad.mts` debe medir también `contenido-fijo.ts` (hoy lo cubre `texto.test.ts`, CA79); la comparación visual manual y las auditorías del paso 7.
+- 2026-12-12 (implementación) "Escuchar la página" se conservó dentro del panel de Ajustes (no se pierde funcionalidad). El `h2` "Vaya a" precede al `h1` con la autoridad para no cambiar el orden comprobado en CA53.
