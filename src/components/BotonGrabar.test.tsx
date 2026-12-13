@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -249,32 +249,26 @@ describe("BotonGrabar: aviso visible y permiso del micrófono", () => {
   });
 });
 
-describe("BotonGrabar: la caja de texto y el dictado se intercambian (uno a la vez)", () => {
-  const cajaOculta = () => screen.getByLabelText("relato").closest("[hidden]") !== null;
-
-  it("al inicio se ve la caja de texto con 'Hablar en vez de escribir' debajo, sin interruptor ni botón grande", () => {
+describe("BotonGrabar en la caja de texto: 'Hablar' en la esquina", () => {
+  it("el botón 'Hablar' va dentro de la caja, en su esquina, sin interruptor", () => {
     render(<Arnes />);
-    expect(cajaOculta()).toBe(false);
-    expect(hablar().textContent).toContain("Hablar en vez de escribir");
+    const caja = screen.getByLabelText("relato");
+    expect(caja.parentElement?.contains(hablar())).toBe(true);
+    expect(hablar().textContent).toContain("Hablar");
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Grabando/ })).toBeNull();
   });
 
-  it("al grabar se oculta la caja y queda solo el botón grande redondo de dictado", async () => {
+  it("al grabar la caja sigue a la vista y el mismo botón termina la grabación", async () => {
     almacen.setItem(CLAVE_AVISO, "1");
     const u = userEvent.setup();
     render(<Arnes />);
     await u.click(hablar());
-    const grande = await screen.findByRole("button", { name: /Grabando… toque para terminar/ });
-    expect(cajaOculta()).toBe(true);
-    expect(screen.queryByRole("button", { name: /Hablar en vez de escribir/ })).toBeNull();
-    expect(grande.className).toMatch(/rounded-full/);
-    expect(grande.className).toMatch(/size-24/);
-    expect(grande.className).toMatch(/hover:bg-primary/);
-    expect(grande.querySelector("svg")?.getAttribute("data-pictograma")).toBe("microfono");
+    const parar = await screen.findByRole("button", { name: /Grabando… toque para terminar/ });
+    expect(screen.getByLabelText("relato").closest("[hidden]")).toBeNull();
+    expect(screen.getByLabelText("relato").parentElement?.contains(parar)).toBe(true);
   });
 
-  it("apenas termina de pasar la voz a texto, vuelve la caja con el texto y el cursor ahí para corregirlo", async () => {
+  it("apenas termina de pasar la voz a texto, el texto llega y el cursor queda en la caja", async () => {
     almacen.setItem(CLAVE_AVISO, "1");
     fetchTranscribir(200, { texto: "hola desde la voz" });
     const alTexto = vi.fn();
@@ -283,23 +277,50 @@ describe("BotonGrabar: la caja de texto y el dictado se intercambian (uno a la v
     await u.click(hablar());
     await u.click(await screen.findByRole("button", { name: /terminar/i }));
     await waitFor(() => expect(alTexto).toHaveBeenCalledWith("hola desde la voz"));
-    await waitFor(() => expect(cajaOculta()).toBe(false));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("relato")));
   });
+});
 
-  it("'Prefiero escribir' mientras graba corta sin transcribir y vuelve a la caja de texto", async () => {
+function ArnesGrande({ onTexto = () => {}, onEscribir = () => {} }: { onTexto?: (t: string) => void; onEscribir?: () => void }) {
+  const campo = useRef<HTMLTextAreaElement>(null);
+  return <BotonGrabar variante="grande" onTexto={onTexto} campoRef={campo} onEscribir={onEscribir} />;
+}
+
+describe("BotonGrabar grande: el micrófono primero", () => {
+  it("es un botón redondo grande con 'Toque y cuénteme' y 'Prefiero escribir' debajo", () => {
+    render(<ArnesGrande />);
+    const mic = hablar();
+    expect(mic.className).toMatch(/rounded-full/);
+    expect(mic.className).toMatch(/hover:bg-primary/);
+    expect(mic.querySelector("svg")?.getAttribute("data-pictograma")).toBe("microfono");
+    expect(screen.getByText("Toque y cuénteme")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Prefiero escribir/ })).toBeTruthy();
+  });
+
+  it("'Prefiero escribir' mientras graba corta sin transcribir y pasa a escribir", async () => {
     almacen.setItem(CLAVE_AVISO, "1");
     const f = fetchTranscribir(200, { texto: "no debe llegar" });
     const alTexto = vi.fn();
+    const alEscribir = vi.fn();
     const u = userEvent.setup();
-    render(<Arnes onTexto={alTexto} />);
+    render(<ArnesGrande onTexto={alTexto} onEscribir={alEscribir} />);
     await u.click(hablar());
     await screen.findByRole("button", { name: /Grabando/ });
-    await u.click(screen.getByRole("button", { name: "Prefiero escribir" }));
-    expect(cajaOculta()).toBe(false);
-    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
+    await u.click(screen.getByRole("button", { name: /Prefiero escribir/ }));
+    expect(alEscribir).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 20));
     expect(f).not.toHaveBeenCalled();
     expect(alTexto).not.toHaveBeenCalled();
-    expect(hablar()).toBeTruthy();
+  });
+
+  it("'Prefiero escribir' en el aviso también pasa a escribir sin grabar", async () => {
+    const alEscribir = vi.fn();
+    const u = userEvent.setup();
+    render(<ArnesGrande onEscribir={alEscribir} />);
+    await u.click(hablar());
+    const aviso = await screen.findByRole("dialog");
+    await u.click(within(aviso).getByRole("button", { name: "Prefiero escribir" }));
+    expect(alEscribir).toHaveBeenCalledTimes(1);
+    expect(getUserMedia).not.toHaveBeenCalled();
   });
 });

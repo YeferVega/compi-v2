@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Orientador } from "@/components/Orientador";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 let siguientes: Array<() => Response>;
 beforeEach(() => {
@@ -39,7 +40,9 @@ describe("CA78: objetivos táctiles de las pantallas", () => {
     for (const [i, caso] of casos.entries()) {
       siguientes.push(() => new Response(JSON.stringify(caso), { status: 200 }));
       const { unmount } = render(<Orientador />);
-      if (i === 0) revisarBotones(); // Inicio
+      if (i === 0) revisarBotones(); // Inicio con el micrófono
+      pasarAEscribir();
+      if (i === 0) revisarBotones(); // Inicio con la caja de texto
       await u.click(screen.getByRole("button", { name: "Me deben plata" }));
       await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA|AUTORIDAD-UNICA|Una persona puede|Lo que usted vive/ });
       revisarBotones();

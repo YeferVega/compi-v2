@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Orientador } from "@/components/Orientador";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 let siguientes: Array<() => Response | Promise<Response>>;
 beforeEach(() => {
@@ -23,6 +24,7 @@ describe("Criterio 4: una sola región de estado que anuncia sin mover el foco",
     let soltar: (r: Response) => void = () => {};
     siguientes.push(() => new Promise<Response>((r) => (soltar = r)));
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: "Me deben plata" }));
     const region = screen.getByRole("status");
     expect(screen.getAllByRole("status")).toHaveLength(1);
@@ -42,6 +44,7 @@ describe("Criterio 4: una sola región de estado que anuncia sin mover el foco",
     const u = userEvent.setup();
     siguientes.push(respuesta(caso));
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: "Me deben plata" }));
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Su ruta está lista"));
     expect(screen.getAllByRole("status")).toHaveLength(1);
@@ -63,7 +66,9 @@ describe("Criterio 5: todo botón y enlace tiene nombre accesible", () => {
           expect(etiqueta.trim(), `${el.tagName} sin nombre: ${el.outerHTML.slice(0, 80)}`).not.toBe("");
         }
       };
-      if (i === 0) revisar(); // Inicio
+      if (i === 0) revisar(); // Inicio con el micrófono
+      pasarAEscribir();
+      if (i === 0) revisar(); // Inicio con la caja de texto
       await u.click(screen.getByRole("button", { name: "Me deben plata" }));
       await screen.findByRole("heading", { level: 1 });
       revisar();

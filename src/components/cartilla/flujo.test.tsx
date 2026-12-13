@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Orientador } from "@/components/Orientador";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 const RELATO = "RELATO-SECRETO el vecino hace ruido";
 const RESPUESTA = "RESPUESTA-SECRETA";
@@ -38,7 +39,8 @@ describe("CA75 (R6): flujo completo sin rastro del relato", () => {
       () => new Response(JSON.stringify(respuestaRuta()), { status: 200 }),
     );
     render(<Orientador />);
-    await u.type(screen.getByLabelText(/qué le está pasando/i), RELATO);
+    pasarAEscribir();
+    await u.type(screen.getByLabelText(/escriba qué le pasa/i), RELATO);
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await u.type(await screen.findByLabelText(/su respuesta/i), RESPUESTA);
     await u.click(screen.getByRole("button", { name: "Responder" }));

@@ -6,6 +6,7 @@ import { Orientador } from "@/components/Orientador";
 import { NAVEGAR_SEGURO, URGENTE } from "@/components/contenido-fijo";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 let siguientes: Array<() => Response>;
 beforeEach(() => {
@@ -22,6 +23,7 @@ async function aLaUrgencia(r: ReturnType<typeof respuestaRuta>, relacionadas?: (
   const u = userEvent.setup();
   siguientes.push(() => new Response(JSON.stringify(r), { status: 200 }));
   render(<Orientador relacionadas={relacionadas} />);
+  pasarAEscribir();
   await u.click(screen.getByRole("button", { name: /Alguien de mi casa me hace daño/ }));
   return u;
 }

@@ -17,13 +17,19 @@ export function BotonGrabar({
   onTexto,
   campoRef,
   onEstado,
+  variante = "esquina",
+  onEscribir,
   children,
 }: {
   onTexto: (texto: string) => void;
   /** Campo de texto al que pasa el foco si la persona prefiere escribir o se alcanza el límite. */
   campoRef: RefObject<HTMLTextAreaElement | null>;
   onEstado?: (estado: EstadoGrabacion) => void;
-  /** La caja de texto: se oculta mientras se dicta y vuelve con el texto al terminar. */
+  /** "grande": el micrófono primero, solo en la pantalla; "esquina": "Hablar" dentro de la caja de texto. */
+  variante?: "grande" | "esquina";
+  /** La persona prefiere escribir (variante grande): se pasa a la caja de texto. */
+  onEscribir?: () => void;
+  /** La caja de texto: el botón "Hablar" queda en su esquina. */
   children?: ReactNode;
 }) {
   const alTeclado = useCallback(() => campoRef.current?.focus(), [campoRef]);
@@ -39,6 +45,10 @@ export function BotonGrabar({
   const aviso = useRef(crearAvisoVoz(() => window.localStorage));
   const [mostrarAviso, setMostrarAviso] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const onEscribirRef = useRef(onEscribir);
+  useEffect(() => {
+    onEscribirRef.current = onEscribir;
+  });
   const ventana = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +57,8 @@ export function BotonGrabar({
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMostrarAviso(false);
-        campoRef.current?.focus();
+        if (onEscribirRef.current) onEscribirRef.current();
+        else campoRef.current?.focus();
         return;
       }
       if (e.key !== "Tab" || !ventana.current) return;
@@ -71,15 +82,28 @@ export function BotonGrabar({
 
   useEffect(() => onEstado?.(grabacion.estado), [grabacion.estado, onEstado]);
 
-  // Al terminar de dictar vuelve la caja de texto: el cursor va ahí para leer y corregir.
-  const estadoAnterior = useRef(grabacion.estado);
-  useEffect(() => {
-    if (estadoAnterior.current !== "listo" && grabacion.estado === "listo") campoRef.current?.focus();
-    estadoAnterior.current = grabacion.estado;
-  }, [grabacion.estado, campoRef]);
 
+
+  const grabando = grabacion.estado === "grabando";
+  const transcribiendo = grabacion.estado === "transcribiendo";
+
+  const botonEscribir = (
+    <button type="button" onClick={() => preferirEscribir()} className={claseBoton({ variante: "contorno", tamano: "secundario", hueco: 2 })}>
+      <Pictograma nombre="lapiz" tamano={24} />
+      {AVISO_VOZ.rechazar}
+    </button>
+  );
 
   if (!grabacion.disponible) {
+    if (variante === "grande") {
+      return (
+        <div className="flex flex-col gap-3">
+          <p className="text-suave">Para hablar, use el micrófono del teclado.</p>
+          {botonEscribir}
+          {grabacion.error && <MensajeError>{grabacion.error}</MensajeError>}
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col gap-3">
         {children}
@@ -88,12 +112,6 @@ export function BotonGrabar({
       </div>
     );
   }
-
-  const grabando = grabacion.estado === "grabando";
-
-  const transcribiendo = grabacion.estado === "transcribiendo";
-  /** Dictando: se ve solo el botón grande; si no, solo la caja de texto. */
-  const dictando = grabando || transcribiendo;
 
   function alTocar() {
     if (grabando) return grabacion.detener();
@@ -110,50 +128,61 @@ export function BotonGrabar({
 
   function preferirEscribir() {
     setMostrarAviso(false);
-    if (dictando) grabacion.cancelar();
-    campoRef.current?.focus();
+    if (grabando || transcribiendo) grabacion.cancelar();
+    if (onEscribir) onEscribir();
+    else campoRef.current?.focus();
   }
+
+  const nombre = grabando ? "Grabando… toque para terminar" : transcribiendo ? "Pasando su voz a texto…" : "Hablar";
 
   return (
     <div className="flex flex-col gap-3">
-      <div hidden={dictando}>{children}</div>
-
-      {dictando ? (
-        <div className="flex flex-col items-center gap-3 py-2">
+      {variante === "grande" ? (
+        <div className="flex flex-col items-center gap-1 text-center">
           <button
             type="button"
             onClick={alTocar}
             aria-pressed={grabando}
             disabled={transcribiendo}
-            className={`grid size-24 place-items-center rounded-full border-4 border-primary transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-offset-4 disabled:opacity-70 ${
-              grabando ? "bg-primary text-primary-foreground motion-safe:animate-pulse" : "bg-background text-primary"
+            className={`grid size-36 place-items-center rounded-full border-8 border-primary transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-offset-4 disabled:opacity-70 ${
+              grabando ? "bg-primary text-primary-foreground motion-safe:animate-pulse" : "bg-primary/25 text-foreground"
             }`}
           >
-            <Pictograma nombre="microfono" tamano={48} />
-            <span className="sr-only">{grabando ? "Grabando… toque para terminar" : "Pasando su voz a texto…"}</span>
+            <Pictograma nombre="microfono" tamano={56} />
+            <span className="sr-only">{nombre}</span>
           </button>
-          <p aria-hidden="true" className="text-center font-bold">
-            {grabando ? "Grabando… toque el micrófono para terminar" : "Pasando su voz a texto…"}
+          <p aria-hidden="true" className="mt-3 font-bold">
+            {grabando ? "Grabando… toque el micrófono para terminar" : transcribiendo ? "Pasando su voz a texto…" : "Toque y cuénteme"}
           </p>
-          {grabando && (
-            <button type="button" onClick={preferirEscribir} className={claseBoton({ variante: "enlace" })}>
-              {AVISO_VOZ.rechazar}
-            </button>
-          )}
+          <p className="text-suave">Sin nombres ni cédulas.</p>
+          <div className="mt-4 w-full">{botonEscribir}</div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={alTocar}
-          className={claseBoton({ variante: "contorno", tamano: "secundario", hueco: 2, extra: "group" })}
-        >
-          <span className="grid size-10 place-items-center rounded-full border-2 border-primary text-primary transition-colors duration-150 group-hover:bg-primary group-hover:text-primary-foreground">
-            <Pictograma nombre="microfono" tamano={24} />
-          </span>
-          Hablar en vez de escribir
-        </button>
+        <>
+          <div className="relative">
+            {children}
+            <div className="absolute right-2 bottom-2">
+              <button
+                type="button"
+                onClick={alTocar}
+                aria-pressed={grabando}
+                disabled={transcribiendo}
+                className={claseBoton({
+                  variante: grabando ? "principal" : "contorno",
+                  tamano: "franja",
+                  ancho: "auto",
+                  hueco: 2,
+                  extra: "hover:bg-primary hover:text-primary-foreground",
+                })}
+              >
+                <Pictograma nombre="microfono" tamano={24} />
+                {nombre}
+              </button>
+            </div>
+          </div>
+          <p className="text-suave">{AVISO_VOZ.linea}</p>
+        </>
       )}
-      <p className="text-suave">{AVISO_VOZ.linea}</p>
 
       {mostrarAviso && (
         // Ventana encima de todo: en un teléfono el aviso no puede quedar fuera de la pantalla.

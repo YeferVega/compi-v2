@@ -6,6 +6,7 @@ import { Orientador } from "@/components/Orientador";
 import { MATRIZ } from "@/domain/matriz";
 import { AlmacenFalso } from "../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../tests/escribir";
 
 const RELATO = "RELATO-SECRETO-DE-LA-PERSONA mi vecino hace ruido";
 let almacen: AlmacenFalso;
@@ -37,7 +38,7 @@ afterEach(() => {
 });
 
 async function escribirYEnviar(u: ReturnType<typeof userEvent.setup>, texto = RELATO) {
-  await u.type(screen.getByLabelText(/qué le está pasando/i), texto);
+  await u.type(screen.getByLabelText(/escriba qué le pasa/i), texto);
   await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
 }
 
@@ -46,6 +47,7 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaPregunta()), json(respuestaRuta()));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     const h1 = await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA/ });
     expect(document.activeElement).toBe(h1);
@@ -61,6 +63,7 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaPregunta("¿Uno?")), json(respuestaPregunta("¿Dos?")), json(respuestaPregunta("¿Tres?")));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await u.click(await screen.findByRole("button", { name: "No sé" }));
     await screen.findByRole("heading", { name: "¿Dos?" });
@@ -75,6 +78,7 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
   it("un relato de menos de 3 caracteres da un error local y no llama a la red", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u, "ab");
     expect((await screen.findByRole("alert")).textContent).toMatch(/un poco más/);
     expect(cuerpos).toHaveLength(0);
@@ -85,6 +89,7 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     let soltar: (r: Response) => void = () => {};
     respuestas.push(() => new Promise<Response>((r) => (soltar = r)));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByRole("status").textContent).toBe("Buscando a dónde ir…");
@@ -96,21 +101,25 @@ describe("Orientador: flujo y foco (CA55, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta()));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await u.click(await screen.findByRole("button", { name: "Consultar otro problema" }));
     const h2 = await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
     expect(document.activeElement).toBe(h2);
-    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
+    pasarAEscribir();
+    expect((screen.getByLabelText(/escriba qué le pasa/i) as HTMLTextAreaElement).value).toBe("");
   });
 
   it("'¿No es su caso? Cuéntelo otra vez' también vuelve al inicio sin relato", async () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta()));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await u.click(await screen.findByRole("button", { name: "¿No es su caso? Cuéntelo otra vez" }));
     await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
-    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
+    pasarAEscribir();
+    expect((screen.getByLabelText(/escriba qué le pasa/i) as HTMLTextAreaElement).value).toBe("");
   });
 });
 
@@ -122,9 +131,10 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
       throw new DOMException("tiempo agotado", "TimeoutError");
     });
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toMatch(/No hay conexión/);
-    expect((screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe(RELATO);
+    expect((screen.getByLabelText(/escriba qué le pasa/i) as HTMLTextAreaElement).value).toBe(RELATO);
     expect((screen.getByRole("button", { name: "Ver a dónde ir" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -132,6 +142,7 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json({ tipo: "ruta", ruta: { id: "x", autoridad: "A medias" } }));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toMatch(/No pudimos orientarle/);
     expect(screen.queryByRole("heading", { name: "Vaya a" })).toBeNull();
@@ -142,6 +153,7 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json({ error: "El texto es muy largo" }, 400), json({ error: "traza" }, 500));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     expect((await screen.findByRole("alert")).textContent).toBe("El texto es muy largo");
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
@@ -153,7 +165,8 @@ describe("Orientador: fallos (CA53, CA59b)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta()));
     render(<Orientador />);
-    await u.type(screen.getByLabelText(/qué le está pasando/i), RELATO);
+    pasarAEscribir();
+    await u.type(screen.getByLabelText(/escriba qué le pasa/i), RELATO);
     const boton = screen.getByRole("button", { name: "Ver a dónde ir" });
     await u.dblClick(boton);
     await screen.findByRole("heading", { name: "Vaya a" });
@@ -167,6 +180,7 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     respuestas.push(json(respuestaRuta()));
     const relacionadas = vi.fn((c: string) => <p>FAQ para {c}</p>);
     render(<Orientador relacionadas={relacionadas} />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await screen.findByText("FAQ para PROBLEMA-UNICO de prueba");
     expect(relacionadas).toHaveBeenCalledWith("PROBLEMA-UNICO de prueba");
@@ -181,6 +195,7 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     respuestas.push(json(r));
     const relacionadas = vi.fn(() => <p>FAQ</p>);
     render(<Orientador relacionadas={relacionadas} />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await screen.findByRole("heading", { name: titulo });
     expect(relacionadas).not.toHaveBeenCalled();
@@ -190,6 +205,7 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaRuta({ derivado: true, ruta: { id: "orientacion_humana" } })));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await screen.findByRole("heading", { name: /Una persona puede ayudarle gratis/ });
     expect(screen.getByRole("button", { name: "Ver código QR" })).toBeTruthy();
@@ -200,6 +216,7 @@ describe("Orientador: relacionadas y privacidad (CA59, R6, R11)", () => {
     const u = userEvent.setup();
     respuestas.push(json(respuestaPregunta()), json(respuestaRuta()));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u);
     await u.type(await screen.findByLabelText(/su respuesta/i), "RESPUESTA-SECRETA");
     await u.click(screen.getByRole("button", { name: "Responder" }));
@@ -215,6 +232,7 @@ describe("Orientador: sin conexión orienta con palabras clave", () => {
   it("fetch lanza TypeError: tarjeta de convivencia_vecinos con el aviso de resultado aproximado", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
     expect((await screen.findByRole("note")).textContent).toBe(
       "Sin conexión: este resultado es aproximado. Si tiene dudas, hable con una persona.",
@@ -226,6 +244,7 @@ describe("Orientador: sin conexión orienta con palabras clave", () => {
   it("sin red y con violencia: pantalla urgente con el 123", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u, "mi pareja me pega");
     expect((await screen.findAllByText(/123/)).length).toBeGreaterThan(0);
     expect(screen.queryByRole("note")).toBeNull();
@@ -234,6 +253,7 @@ describe("Orientador: sin conexión orienta con palabras clave", () => {
   it("sin red y un relato que no coincide: Habla con una persona, con el aviso", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u, "zzz qqq xxx");
     expect((await screen.findByRole("note")).textContent).toMatch(/aproximado/);
     expect(screen.getAllByText(/persona/i).length).toBeGreaterThan(0);
@@ -244,6 +264,7 @@ describe("Orientador: sin conexión orienta con palabras clave", () => {
     Object.defineProperty(navigator, "onLine", { value: false, configurable: true });
     try {
       render(<Orientador />);
+      pasarAEscribir();
       await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
       await screen.findByRole("note");
       expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).startsWith("/api/orientar"))).toBe(false);
@@ -256,6 +277,7 @@ describe("Orientador: sin conexión orienta con palabras clave", () => {
     const u = userEvent.setup();
     respuestas.push(json({ error: "x" }, 500));
     render(<Orientador />);
+    pasarAEscribir();
     await escribirYEnviar(u, "el vecino pone música hasta las 3 de la mañana");
     await screen.findByRole("alert");
     expect(screen.queryByRole("note")).toBeNull();

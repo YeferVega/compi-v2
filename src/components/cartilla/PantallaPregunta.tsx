@@ -83,7 +83,7 @@ export function PantallaPregunta({
           onChange={(e) => onEscribir(e.target.value)}
           rows={3}
           autoComplete="off"
-          className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 [field-sizing:content]"
+          className="campo-renglones w-full resize-none rounded-md border-2 border-input bg-background px-3.5 pr-32 [field-sizing:content]"
         />
       </BotonGrabar>
       {estadoVivo}

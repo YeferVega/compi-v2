@@ -6,6 +6,7 @@ import { Orientador } from "@/components/Orientador";
 import { PorQueCamino } from "./PorQueCamino";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 const FRASES = ["EXPLICA-UNO la entidad hace esto.", "EXPLICA-DOS por eso va ahí."];
 
@@ -47,6 +48,7 @@ describe.each([
     const u = userEvent.setup();
     siguientes.push(() => new Response(JSON.stringify(r), { status: 200 }));
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: /Me deben plata/ }));
     const boton = await screen.findByText("¿Por qué este camino?");
     await u.click(boton);
@@ -65,6 +67,7 @@ describe.each([
     const u = userEvent.setup();
     siguientes.push(() => new Response(JSON.stringify(r), { status: 200 }));
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: /Me deben plata/ }));
     expect(await screen.findByRole("heading", { name: "¿Dónde queda?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Usar mi ubicación/ })).toBeTruthy();

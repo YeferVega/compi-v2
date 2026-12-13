@@ -20,6 +20,7 @@ const TRAZOS = {
   nose: <><circle cx="14" cy="14" r="10" /><path d="M9 14h10" /></>,
   compartir: <><path d="M5 23l2-5a9 9 0 1 1 3.5 3.5z" /></>,
   microfono: <><rect x="10" y="3" width="8" height="13" rx="4" /><path d="M6 12a8 8 0 0 0 16 0M14 20v4" /></>,
+  lapiz: <><path d="M5 23l1.5-5.5L19 5l4 4L10.5 21.5z" /><path d="M16 8l4 4" /></>,
   comisaria: <><path d="M3 11h22L14 4z" /><path d="M6 11v10M11 11v10M17 11v10M22 11v10M3 24h22" /></>,
   candado: <><rect x="6" y="12" width="16" height="12" rx="2" /><path d="M10 12V9a4 4 0 0 1 8 0v3" /><path d="M14 17v3" /></>,
   borrar: <><path d="M5 8h18M11 8V5h6v3M8 8l1 16h10l1-16" /><path d="M12 12v8M16 12v8" /></>,

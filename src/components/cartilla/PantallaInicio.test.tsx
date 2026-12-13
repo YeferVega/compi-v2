@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Orientador } from "@/components/Orientador";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaRuta } from "../../../tests/respuestas-falsas";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 let cuerpos: unknown[];
 let siguientes: Array<() => Response | Promise<Response>>;
@@ -38,6 +39,7 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
     let soltar: (r: Response) => void = () => {};
     siguientes.push(() => new Promise<Response>((r) => (soltar = r)));
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: "Me deben plata" }));
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0]).toEqual({ texto: "Me deben plata", respuestas: [] });
@@ -53,7 +55,8 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
   it("un chip reemplaza el texto que ya estaba escrito", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
-    await u.type(screen.getByLabelText(/qué le está pasando/i), "algo que escribí antes");
+    pasarAEscribir();
+    await u.type(screen.getByLabelText(/escriba qué le pasa/i), "algo que escribí antes");
     await u.click(screen.getByRole("button", { name: "El vecino hace mucho ruido" }));
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0]).toEqual({ texto: "El vecino hace mucho ruido", respuestas: [] });
@@ -62,6 +65,7 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
   it("el chip de daño envía su texto tal cual a /api/orientar", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await u.click(screen.getByRole("button", { name: /Alguien de mi casa me hace daño/ }));
     await waitFor(() => expect(cuerpos).toHaveLength(1));
     expect(cuerpos[0]).toEqual({ texto: "Alguien de mi casa me hace daño o me da miedo", respuestas: [] });
@@ -69,14 +73,17 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
 
   it("tiene un h1, el campo del relato con su micrófono y los chips en una lista", () => {
     render(<Orientador />);
+    pasarAEscribir();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("button", { name: /hablar/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hablar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Mejor hablar/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ver a dónde ir" })).toBeTruthy();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(5);
   });
 
   it("'Cómo cuidamos lo que escribe' cuenta lo nuestro: Claude para el texto, OpenAI o el teléfono para la voz", () => {
     render(<Orientador />);
+    pasarAEscribir();
     const desplegable = screen.getByText("Cómo cuidamos lo que escribe").closest("details");
     expect(desplegable?.textContent).toMatch(/Claude/);
     expect(desplegable?.textContent).toMatch(/OpenAI/);
@@ -86,6 +93,7 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
   it("CA52: sin consentimiento, 'Hablar' muestra el aviso y no toca el micrófono", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    // Desde el micrófono grande del inicio.
     await u.click(screen.getByRole("button", { name: /hablar/i }));
     await screen.findByRole("heading", { name: "Antes de hablar" });
     expect(getUserMedia).not.toHaveBeenCalled();

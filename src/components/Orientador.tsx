@@ -35,6 +35,8 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
   const { pantalla, peticion, error } = estado;
   const cargando = peticion !== null;
   const [respuestaEscrita, setRespuestaEscrita] = useState("");
+  // Inicio: el micrófono primero; la caja de texto si la persona prefiere escribir o ya habló.
+  const [escribiendo, setEscribiendo] = useState(false);
   // true si la tarjeta salió de las palabras clave del propio teléfono (sin red).
   const [aproximado, setAproximado] = useState(false);
 
@@ -96,6 +98,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     () =>
       registrarAlSalir(() => {
         setAproximado(false);
+        setEscribiendo(false);
         enviar({ tipo: "REINICIAR" });
       }),
     [],
@@ -157,6 +160,7 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     const r = pantalla.respuesta;
     const reiniciar = () => {
       setAproximado(false);
+      setEscribiendo(false);
       enviar({ tipo: "REINICIAR" });
     };
     const aviso = aproximado && (
@@ -238,7 +242,9 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
         enviar({ tipo: "ENVIAR" });
       }}
       onEstadoVoz={setEstadoVoz}
+      escribiendo={escribiendo}
+      onEscribiendo={setEscribiendo}
     />,
-    <PieInicio cargando={cargando} />,
+    escribiendo ? <PieInicio cargando={cargando} /> : undefined,
   ));
 }

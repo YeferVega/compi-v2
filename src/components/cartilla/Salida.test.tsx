@@ -6,6 +6,7 @@ import { Orientador } from "@/components/Orientador";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
 import { respuestaPregunta, respuestaRuta } from "../../../tests/respuestas-falsas";
 import { SITIO_NEUTRO } from "./salir";
+import { pasarAEscribir } from "../../../tests/escribir";
 
 const RELATO = "RELATO-SECRETO mi vecino hace ruido";
 let almacen: AlmacenFalso;
@@ -86,18 +87,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const cajaDeRelato = () => screen.getByLabelText(/qué le está pasando/i) as HTMLTextAreaElement;
+const cajaDeRelato = () => screen.getByLabelText(/escriba qué le pasa/i) as HTMLTextAreaElement;
 const salir = (u: ReturnType<typeof userEvent.setup>) => u.click(screen.getByRole("button", { name: /salir rápido/i }));
 
 describe("Salida rápida (CA70)", () => {
   it("con un relato en la pantalla: cubre, borra el estado, calla y reemplaza la página (nunca assign)", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    pasarAEscribir();
     await u.type(cajaDeRelato(), RELATO);
     await salir(u);
     expect(replace).toHaveBeenCalledTimes(1);
     expect(replace).toHaveBeenCalledWith(SITIO_NEUTRO);
     expect(assign).not.toHaveBeenCalled();
+    // Vuelve al micrófono; al abrir la caja, está vacía.
+    expect(screen.queryByRole("textbox")).toBeNull();
+    pasarAEscribir();
     expect(cajaDeRelato().value).toBe("");
     expect(cancelar).toHaveBeenCalled();
     expect(almacen.getItem("compi-aviso-voz")).toBeNull();
@@ -109,6 +114,7 @@ describe("Salida rápida (CA70)", () => {
     let soltar: (r: Response) => void = () => {};
     siguientes.push(() => new Promise<Response>((r) => (soltar = r)));
     render(<Orientador />);
+    pasarAEscribir();
     await u.type(cajaDeRelato(), RELATO);
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await waitFor(() => expect(senales).toHaveLength(1));
@@ -121,6 +127,7 @@ describe("Salida rápida (CA70)", () => {
   it("con una grabación en curso la detiene y descarta el audio (no se transcribe)", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
+    // Desde el micrófono grande del inicio.
     await u.click(screen.getByRole("button", { name: /hablar/i }));
     await waitFor(() => expect(grabadores[0]?.state).toBe("recording"));
     await salir(u);
@@ -133,6 +140,7 @@ describe("Salida rápida (CA70)", () => {
     const u = userEvent.setup();
     siguientes.push(json(respuestaRuta()));
     render(<Orientador />);
+    pasarAEscribir();
     await u.type(cajaDeRelato(), RELATO);
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await u.click(await screen.findByRole("button", { name: "Léamelo" }));
@@ -146,15 +154,19 @@ describe("Salida rápida (CA70)", () => {
     const u = userEvent.setup();
     siguientes.push(json(respuestaPregunta()));
     render(<Orientador />);
+    pasarAEscribir();
     await u.type(cajaDeRelato(), RELATO);
     await u.click(screen.getByRole("button", { name: "Ver a dónde ir" }));
     await screen.findByRole("heading", { level: 1, name: /PREGUNTA-UNICA/ });
     await salir(u);
-    expect((await screen.findByLabelText(/qué le está pasando/i) as HTMLTextAreaElement).value).toBe("");
+    await screen.findByRole("heading", { level: 1, name: /qué le está pasando/i });
+    pasarAEscribir();
+    expect(cajaDeRelato().value).toBe("");
   });
 
   it("CA71: Shift tres veces seguidas sale; otra tecla no", async () => {
     render(<Orientador />);
+    pasarAEscribir();
     fireEvent.keyDown(window, { key: "a" });
     for (let i = 0; i < 2; i++) fireEvent.keyDown(window, { key: "Shift" });
     expect(replace).not.toHaveBeenCalled();
