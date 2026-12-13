@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useLectorPagina } from "@/components/useVoz";
 import { claseBoton } from "./boton";
-import { INICIALES, TEMAS, type Lectura } from "./lectura";
+import { CONTRASTES, INICIALES, TEMAS, type Lectura } from "./lectura";
 import { Pictograma } from "./Pictograma";
 
 export { INICIALES };
@@ -110,15 +110,30 @@ export function Ajustes({ lectura, cambiar }: Props) {
           <p role="status" className="sr-only">
             Letra al {lectura.letra} %
           </p>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold">
-            <input
-              type="checkbox"
-              className="size-6 shrink-0"
-              checked={lectura.contraste}
-              onChange={(e) => cambiar({ ...lectura, contraste: e.target.checked })}
-            />
-            Alto contraste
-          </label>
+          <fieldset>
+            <legend className="mb-2 font-bold">Alto contraste</legend>
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+              {CONTRASTES.map((c) => (
+                <label
+                  key={c.valor}
+                  data-paleta={c.valor}
+                  className="flex min-h-14 cursor-pointer items-center gap-2 rounded-md border-2 border-tinta px-3 py-1 has-checked:border-primary has-checked:bg-accent/40"
+                >
+                  <input
+                    type="radio"
+                    name="contraste"
+                    className="size-5 shrink-0"
+                    checked={lectura.contraste === c.valor}
+                    onChange={() => cambiar({ ...lectura, contraste: c.valor })}
+                  />
+                  <span className="muestra-paleta" aria-hidden="true">
+                    Aa
+                  </span>
+                  {c.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {lector.disponible && (
             <div className="flex flex-wrap gap-2">
               {/* Un solo botón que cambia de nombre, para no perder el foco. */}

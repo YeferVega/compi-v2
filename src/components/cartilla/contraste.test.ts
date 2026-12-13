@@ -28,15 +28,36 @@ const razon = (a: string, b: string) => {
 
 const base = bloque("@theme {");
 const oscuro = bloque('.compi[data-tema="Oscuro"]');
-const contraste = bloque('.compi[data-contraste="true"] {');
-const contrasteOscuro = bloque('.compi[data-contraste="true"][data-tema="Oscuro"]');
+const contraste = bloque('.compi[data-contraste="negro-blanco"] {');
+const contrasteOscuro = bloque('.compi[data-contraste="negro-blanco"][data-tema="Oscuro"]');
+const amarilloNegro = bloque('.compi.compi[data-contraste="amarillo-negro"] {');
+const blancoNegro = bloque('.compi.compi[data-contraste="blanco-negro"] {');
 
 const TEMAS: Record<string, Record<string, string>> = {
   claro: base,
   oscuro: { ...base, ...oscuro },
   "alto contraste": { ...base, ...contraste },
   "oscuro con alto contraste": { ...base, ...oscuro, ...contraste, ...contrasteOscuro },
+  "amarillo sobre negro": { ...base, ...amarilloNegro },
+  "blanco sobre negro": { ...base, ...blancoNegro },
 };
+
+describe("paletas de alto contraste propias", () => {
+  it("amarillo sobre negro usa amarillo puro sobre negro puro (más de 15:1)", () => {
+    expect(amarilloNegro["--color-papel"]).toBe("#000000");
+    expect(amarilloNegro["--color-tinta"]).toBe("#ffff00");
+    expect(razon("#ffff00", "#000000")).toBeGreaterThan(15);
+  });
+  it("blanco sobre negro usa blanco puro sobre negro puro (21:1)", () => {
+    expect(blancoNegro["--color-papel"]).toBe("#000000");
+    expect(blancoNegro["--color-tinta"]).toBe("#ffffff");
+  });
+  it("en las paletas oscuras la franja de arriba deja de ser azul y usa los colores de la paleta", () => {
+    for (const v of ["amarillo-negro", "blanco-negro"]) {
+      expect(CSS).toMatch(new RegExp(`\\.compi\\.compi\\[data-contraste="${v}"\\] > header[^{]*\\{[^}]*background-color: var\\(--color-papel\\)`));
+    }
+  });
+});
 
 describe.each(Object.entries(TEMAS))("contraste del tema %s (CA78)", (_nombre, t) => {
   const c = (n: string) => t[`--color-${n}`]!;

@@ -121,7 +121,7 @@ describe("Salida rápida (CA70)", () => {
   it("con una grabación en curso la detiene y descarta el audio (no se transcribe)", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
-    await u.click(screen.getByRole("button", { name: /hablar/i }));
+    await u.click(screen.getByRole("switch", { name: /hablar/i }));
     await waitFor(() => expect(grabadores[0]?.state).toBe("recording"));
     await salir(u);
     expect(grabadores[0]?.state).toBe("inactive");

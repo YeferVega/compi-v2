@@ -72,7 +72,7 @@ describe("Pantalla de pregunta (CA55, CA76, CA80)", () => {
     const u = userEvent.setup();
     render(<Orientador />);
     await aLaPregunta(u);
-    await u.click(screen.getByRole("button", { name: /hablar/i }));
+    await u.click(screen.getByRole("switch", { name: /hablar/i }));
     await screen.findByRole("heading", { name: "Antes de hablar" });
     expect(getUserMedia).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AlmacenFalso } from "../../../tests/almacen-falso";
@@ -26,23 +26,45 @@ describe("Ajustes de accesibilidad (CA77)", () => {
     await u.click(screen.getByRole("radio", { name: "Oscuro" }));
     fireEvent.change(screen.getByLabelText("Tamaño de letra"), { target: { value: "160" } });
     fireEvent.change(screen.getByLabelText("Brillo de la página"), { target: { value: "70" } });
-    await u.click(screen.getByRole("checkbox", { name: "Alto contraste" }));
+    await u.click(screen.getByRole("radio", { name: "Amarillo sobre negro" }));
 
     expect(marco().dataset.tema).toBe("Oscuro");
-    expect(marco().dataset.contraste).toBe("true");
+    expect(marco().dataset.contraste).toBe("amarillo-negro");
     expect(marco().style.getPropertyValue("--brillo")).toBe("0.7");
     expect(marco().style.getPropertyValue("--text-cuerpo")).toBe("min(1.9rem, 36px)");
   });
 
-  it("Restablecer vuelve a Automático, 100 %, 100 % y sin alto contraste", async () => {
+  it("por defecto la página está en tema claro y sin alto contraste", () => {
+    render(<Marco>contenido</Marco>);
+    expect(marco().dataset.tema).toBe("Claro");
+    expect(marco().dataset.contraste).toBe("no");
+  });
+
+  it("el alto contraste se elige entre paletas: negro sobre blanco, amarillo sobre negro y blanco sobre negro", async () => {
+    const u = userEvent.setup();
+    render(<Marco>contenido</Marco>);
+    await abrirPanel(u);
+    const grupo = screen.getByRole("group", { name: "Alto contraste" });
+    for (const [nombre, valor] of [
+      ["Negro sobre blanco", "negro-blanco"],
+      ["Blanco sobre negro", "blanco-negro"],
+      ["Amarillo sobre negro", "amarillo-negro"],
+      ["Normal", "no"],
+    ] as const) {
+      await u.click(within(grupo).getByRole("radio", { name: nombre }));
+      expect(marco().dataset.contraste).toBe(valor);
+    }
+  });
+
+  it("Restablecer vuelve a Claro, 100 %, 100 % y sin alto contraste", async () => {
     const u = userEvent.setup();
     render(<Marco>contenido</Marco>);
     await abrirPanel(u);
     await u.click(screen.getByRole("radio", { name: "Oscuro" }));
-    await u.click(screen.getByRole("checkbox", { name: "Alto contraste" }));
+    await u.click(screen.getByRole("radio", { name: "Blanco sobre negro" }));
     await u.click(screen.getByRole("button", { name: "Restablecer ajustes" }));
-    expect(marco().dataset.tema).toBe("Automático");
-    expect(marco().dataset.contraste).toBe("false");
+    expect(marco().dataset.tema).toBe("Claro");
+    expect(marco().dataset.contraste).toBe("no");
     expect(marco().style.getPropertyValue("--brillo")).toBe("1");
   });
 

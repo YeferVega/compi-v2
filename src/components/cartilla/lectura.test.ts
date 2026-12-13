@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { INICIALES, TEMAS, variablesDeLectura } from "./lectura";
+import { CONTRASTES, INICIALES, TEMAS, variablesDeLectura } from "./lectura";
 
 describe("ajustes de lectura", () => {
   it("por defecto el tema sigue al teléfono (Automático)", () => {
-    expect(INICIALES.tema).toBe("Automático");
-    expect(TEMAS).toEqual(["Automático", "Claro", "Oscuro"]);
+    expect(INICIALES.tema).toBe("Claro");
+    expect(TEMAS).toEqual(["Claro", "Oscuro", "Automático"]);
+    expect(INICIALES.contraste).toBe("no");
+    expect(CONTRASTES.map((c) => c.valor)).toEqual(["no", "negro-blanco", "amarillo-negro", "blanco-negro"]);
+    expect(CONTRASTES.map((c) => c.nombre)).toEqual(["Normal", "Negro sobre blanco", "Amarillo sobre negro", "Blanco sobre negro"]);
   });
 
   it("al 100 % deja los tamaños base, que ya escalan con la letra del teléfono (rem)", () => {

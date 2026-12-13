@@ -181,14 +181,14 @@ h1:focus {
   --color-renglon: #40516d;
 }
 
-.compi[data-contraste="true"] {
+.compi[data-contraste="negro-blanco"] {
   --color-tinta: black;
   --color-suave: black;
   --color-cobalto: #002e99;
   --color-renglon: #8490a3;
 }
 
-.compi[data-contraste="true"][data-tema="Oscuro"] {
+.compi[data-contraste="negro-blanco"][data-tema="Oscuro"] {
   --color-papel: black;
   --color-tinta: white;
   --color-suave: white;
@@ -245,7 +245,7 @@ html:has(.ajustes[open]) { overflow: hidden; }
     --color-resalta: #775300;
     --color-renglon: #40516d;
   }
-  .compi[data-tema="Automático"][data-contraste="true"] {
+  .compi[data-tema="Automático"][data-contraste="negro-blanco"] {
     --color-papel: black;
     --color-tinta: white;
     --color-suave: white;
@@ -309,6 +309,68 @@ html:has(.ajustes[open]) { overflow: hidden; }
     font: -apple-system-body;
   }
 }
+
+/* ---------- Paletas de alto contraste completas ----------
+   Doble clase: mandan sobre el tema (claro, oscuro o el del teléfono). */
+.compi.compi[data-contraste="amarillo-negro"] {
+  color-scheme: dark;
+  --color-papel: #000000;
+  --color-tinta: #ffff00;
+  --color-suave: #ffff00;
+  --color-cobalto: #ffff00;
+  --color-cobalto-hondo: #ffffff;
+  --color-resalta: #1a1aa6;
+  --color-renglon: #444444;
+  --color-alerta: #c00000;
+  --color-alerta-hondo: #8c0000;
+}
+.compi.compi[data-contraste="blanco-negro"] {
+  color-scheme: dark;
+  --color-papel: #000000;
+  --color-tinta: #ffffff;
+  --color-suave: #ffffff;
+  --color-cobalto: #ffffff;
+  --color-cobalto-hondo: #d9d9d9;
+  --color-resalta: #1a1aa6;
+  --color-renglon: #444444;
+  --color-alerta: #c00000;
+  --color-alerta-hondo: #8c0000;
+}
+/* La franja de arriba toma los colores de la paleta, con una línea para separarla. */
+.compi.compi[data-contraste="amarillo-negro"] > header,
+.compi.compi[data-contraste="blanco-negro"] > header {
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
+  border-bottom: 3px solid var(--color-tinta);
+}
+.compi.compi:is([data-contraste="amarillo-negro"], [data-contraste="blanco-negro"]) > header .cb {
+  border-color: var(--color-tinta);
+  color: var(--color-tinta);
+}
+.compi.compi:is([data-contraste="amarillo-negro"], [data-contraste="blanco-negro"]) > header .cb:hover {
+  background-color: var(--color-tinta);
+  color: var(--color-papel);
+}
+/* El texto de alerta en rojo no se lee bien sobre negro: va en el color de la paleta. */
+.compi.compi:is([data-contraste="amarillo-negro"], [data-contraste="blanco-negro"]) .text-destructive {
+  color: var(--color-tinta);
+}
+
+/* Muestra de cada paleta en el panel de ajustes. */
+.muestra-paleta {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  border: 2px solid var(--color-tinta);
+  font-weight: 800;
+  background: #ffffff;
+  color: #1b1b1f;
+}
+[data-paleta="negro-blanco"] .muestra-paleta { background: #ffffff; color: #000000; }
+[data-paleta="amarillo-negro"] .muestra-paleta { background: #000000; color: #ffff00; }
+[data-paleta="blanco-negro"] .muestra-paleta { background: #000000; color: #ffffff; }
 
 /* Al imprimir un documento, solo sale el documento. */
 @media print {

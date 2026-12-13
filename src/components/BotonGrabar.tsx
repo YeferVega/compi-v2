@@ -30,6 +30,8 @@ export function BotonGrabar({
   const grabacion = useGrabacion(onTexto, alTeclado);
   const aviso = useRef(crearAvisoVoz(() => window.localStorage));
   const [mostrarAviso, setMostrarAviso] = useState(false);
+  /** Interruptor "Hablar en vez de escribir": apagado se escribe; encendido aparece el micrófono. */
+  const [activo, setActivo] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
   const ventana = useRef<HTMLDivElement>(null);
 
@@ -63,6 +65,7 @@ export function BotonGrabar({
 
   useEffect(() => onEstado?.(grabacion.estado), [grabacion.estado, onEstado]);
 
+
   if (!grabacion.disponible) {
     return (
       <div className="flex flex-col gap-3">
@@ -75,52 +78,95 @@ export function BotonGrabar({
 
   const grabando = grabacion.estado === "grabando";
 
-  function alTocar() {
+  const transcribiendo = grabacion.estado === "transcribiendo";
+  // Micrófono bloqueado: el interruptor vuelve a "escribir" y se muestran los pasos para permitirlo.
+  const encendido = activo && !grabacion.bloqueado;
+
+  /** Encender: aviso (la primera vez) y luego grabar en el mismo toque. Apagar: volver a escribir. */
+  function alternar() {
+    if (encendido) {
+      if (grabando) grabacion.detener();
+      setActivo(false);
+      campoRef.current?.focus();
+      return;
+    }
+    if (!aviso.current.haAceptado()) return setMostrarAviso(true);
+    setActivo(true);
+    if (grabacion.estado === "listo") void grabacion.iniciar();
+  }
+
+  function alTocarMicrofono() {
     if (grabando) return grabacion.detener();
-    if (grabacion.estado !== "listo") return;
-    if (aviso.current.haAceptado()) return void grabacion.iniciar();
-    setMostrarAviso(true);
+    if (grabacion.estado === "listo") void grabacion.iniciar();
   }
 
   function aceptar() {
     aviso.current.aceptar();
     setMostrarAviso(false);
-    void grabacion.iniciar(); // en el mismo toque
+    setActivo(true);
+    void grabacion.iniciar(); // en el mismo toque (iOS lo exige)
   }
 
   function preferirEscribir() {
     setMostrarAviso(false);
+    setActivo(false);
     campoRef.current?.focus();
   }
 
-  const boton = (
-    <button
-      type="button"
-      onClick={alTocar}
-      aria-pressed={grabando}
-      disabled={grabacion.estado === "transcribiendo"}
-      className={claseBoton({
-        variante: grabando ? "principal" : "contorno",
-        tamano: "franja",
-        ancho: children ? "auto" : "completo",
-        hueco: 2,
-      })}
-    >
-      <Pictograma nombre="microfono" tamano={24} />
-      {grabando ? "Grabando… toque para terminar" : "Hablar"}
-    </button>
-  );
+  const textoMicrofono = grabando
+    ? "Grabando… toque para terminar"
+    : transcribiendo
+      ? "Pasando su voz a texto…"
+      : "Toque para hablar";
 
   return (
     <div className="flex flex-col gap-3">
-      {children ? (
-        <div className="relative">
-          {children}
-          <div className="absolute right-2 bottom-2">{boton}</div>
+      {children}
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={encendido}
+        onClick={alternar}
+        disabled={transcribiendo}
+        className="flex min-h-12 w-fit items-center gap-3 rounded-md py-1 pr-2 font-bold disabled:opacity-70"
+      >
+        <span
+          aria-hidden="true"
+          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors duration-150 ${
+            encendido ? "border-primary bg-primary" : "border-input bg-background"
+          }`}
+        >
+          <span
+            className={`absolute size-6 rounded-full transition-transform duration-150 ${
+              encendido ? "translate-x-6 bg-primary-foreground" : "translate-x-0.5 bg-tinta"
+            }`}
+          />
+        </span>
+        <Pictograma nombre="microfono" tamano={24} />
+        Hablar en vez de escribir
+      </button>
+
+      {encendido && (
+        <div className="flex flex-col items-center gap-2 py-2">
+          <button
+            type="button"
+            onClick={alTocarMicrofono}
+            aria-pressed={grabando}
+            aria-label={textoMicrofono}
+            disabled={transcribiendo}
+            className={`grid size-24 place-items-center rounded-full border-4 border-primary transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-offset-4 disabled:opacity-70 ${
+              grabando ? "bg-primary text-primary-foreground motion-safe:animate-pulse" : "bg-background text-primary"
+            }`}
+          >
+            <Pictograma nombre="microfono" tamano={48} />
+          </button>
+          <p aria-hidden="true" className="text-center font-bold">
+            {textoMicrofono}
+          </p>
         </div>
-      ) : (
-        boton
       )}
+
       <p className="text-suave">{AVISO_VOZ.linea}</p>
 
       {mostrarAviso && (
