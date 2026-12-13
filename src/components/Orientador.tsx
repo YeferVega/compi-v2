@@ -125,16 +125,27 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     </Marco>
   );
 
-  const estadoVivo = (
-    <p role="status" className="mt-2 min-h-[1.5em] font-bold text-primary">
-      {cargando
-        ? "Buscando a dónde ir…"
-        : estadoVoz === "grabando"
-          ? "Grabando…"
-          : estadoVoz === "transcribiendo"
-            ? "Pasando su voz a texto…"
-            : ""}
+  const textoEstado = cargando
+    ? "Buscando a dónde ir…"
+    : estadoVoz === "grabando"
+      ? "Grabando…"
+      : estadoVoz === "transcribiendo"
+        ? "Pasando su voz a texto…"
+        : "";
+  // Lo que ve la persona; la región que anuncia el estado es una sola y vive aparte.
+  const estadoVivo = <p className="mt-2 min-h-[1.5em] font-bold text-primary">{textoEstado}</p>;
+  // Una sola región de estado, estable entre pantallas: anuncia sin mover el foco.
+  const anuncio = pantalla.tipo === "ruta" && !cargando ? "Su ruta está lista" : textoEstado;
+  const regionEstado = (
+    <p role="status" className="sr-only">
+      {anuncio}
     </p>
+  );
+  const conRegion = (vista: ReactNode) => (
+    <>
+      {vista}
+      {regionEstado}
+    </>
   );
   const mensajeError = error && (
     <div className="mt-2">
@@ -155,21 +166,21 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
     );
     // La urgencia tiene prioridad sobre la derivación (CA5).
     if (r.urgente) {
-      return (
+      return conRegion(
         <Marco franjaDerecha={<BotonSalirRapido />} discreto sinPie>
           <PantallaUrgente tituloRef={titulo} respuesta={r} onReiniciar={reiniciar} />
-        </Marco>
+        </Marco>,
       );
     }
     if (r.derivado) {
-      return envolver(
+      return conRegion(envolver(
         <>
           {aviso}
           <PantallaRemision tituloRef={titulo} respuesta={r} />
-        </>, <PieTarjeta onReiniciar={reiniciar} />);
+        </>, <PieTarjeta onReiniciar={reiniciar} />));
     }
     const consulta = consultaRelacionadas(r);
-    return envolver(
+    return conRegion(envolver(
       <>
         {aviso}
         <PantallaTarjeta
@@ -180,11 +191,11 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
         />
       </>,
       <PieTarjeta onReiniciar={reiniciar} />,
-    );
+    ));
   }
 
   if (pantalla.tipo === "pregunta") {
-    return envolver(
+    return conRegion(envolver(
       <PantallaPregunta
         tituloRef={titulo}
         respuestaRef={respuestaRef}
@@ -208,10 +219,10 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
         onEstadoVoz={setEstadoVoz}
       />,
       <PiePregunta deshabilitado={cargando || !respuestaEscrita.trim()} />,
-    );
+    ));
   }
 
-  return envolver(
+  return conRegion(envolver(
     <PantallaInicio
       tituloRef={titulo}
       relatoRef={relatoRef}
@@ -229,5 +240,5 @@ export function Orientador({ relacionadas }: { relacionadas?: (consulta: string)
       onEstadoVoz={setEstadoVoz}
     />,
     <PieInicio cargando={cargando} />,
-  );
+  ));
 }
