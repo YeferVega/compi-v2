@@ -27,13 +27,27 @@ class MediaRecorderFalso {
   }
 }
 
-function Arnes({ onTexto = () => {} }: { onTexto?: (t: string) => void }) {
+function Arnes({
+  onTexto = () => {},
+  puedeEnviar,
+  onEnviar = () => {},
+}: {
+  onTexto?: (t: string) => void;
+  puedeEnviar?: boolean;
+  onEnviar?: () => void;
+}) {
   const campo = useRef<HTMLTextAreaElement>(null);
   return (
-    <>
-      <textarea aria-label="relato" ref={campo} defaultValue="MI-TEXTO-ESCRITO" />
-      <BotonGrabar onTexto={onTexto} campoRef={campo} />
-    </>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onEnviar();
+      }}
+    >
+      <BotonGrabar onTexto={onTexto} campoRef={campo} puedeEnviar={puedeEnviar}>
+        <textarea aria-label="relato" ref={campo} defaultValue="MI-TEXTO-ESCRITO" />
+      </BotonGrabar>
+    </form>
   );
 }
 
@@ -53,8 +67,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-/** El interruptor "Hablar en vez de escribir": encenderlo equivale al antiguo botón "Hablar". */
-const hablar = () => screen.getByRole("switch", { name: /hablar/i });
+const hablar = () => screen.getByRole("button", { name: /hablar/i });
 
 describe("BotonGrabar: aviso antes de grabar (CA50, CA51, CA52)", () => {
   it("sin consentimiento, 'Hablar' abre el aviso con el foco en su título y no graba", async () => {
@@ -197,7 +210,6 @@ describe("BotonGrabar: fallos (CA57)", () => {
     delete (window as unknown as Record<string, unknown>).MediaRecorder;
     render(<Arnes />);
     expect(screen.queryByRole("button", { name: /hablar/i })).toBeNull();
-    expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByText(/micrófono del teclado/)).toBeTruthy();
   });
 });
@@ -250,68 +262,52 @@ describe("BotonGrabar: aviso visible y permiso del micrófono", () => {
   });
 });
 
-describe("BotonGrabar: interruptor para hablar y botón redondo", () => {
-  it("empieza apagado: se escribe en el campo y no hay botón de micrófono", () => {
+describe("BotonGrabar: campo con botón de acción (micrófono o enviar)", () => {
+  it("el micrófono es un botón redondo dentro del campo de texto, con hover del color de los botones", () => {
     render(<Arnes />);
-    expect(hablar().getAttribute("aria-checked")).toBe("false");
-    expect(screen.queryByRole("button", { name: /toque para hablar|grabando/i })).toBeNull();
+    const mic = hablar();
+    expect(mic.className).toMatch(/rounded-full/);
+    expect(mic.className).toMatch(/hover:bg-primary/);
+    expect(mic.querySelector("svg")?.getAttribute("data-pictograma")).toBe("microfono");
+    expect(mic.closest(".relative")?.contains(screen.getByLabelText("relato"))).toBe(true);
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 
-  it("al aceptar el aviso queda encendido, graba y muestra un botón redondo grande con el micrófono", async () => {
+  it("con texto listo para enviar, el mismo botón es la flecha de enviar y envía el formulario", async () => {
+    const enviar = vi.fn();
     const u = userEvent.setup();
-    render(<Arnes />);
-    await u.click(hablar());
-    await u.click(await screen.findByRole("button", { name: "Entiendo, quiero hablar" }));
-    expect(hablar().getAttribute("aria-checked")).toBe("true");
-    const redondo = await screen.findByRole("button", { name: /Grabando… toque para terminar/ });
-    expect(redondo.className).toMatch(/rounded-full/);
-    expect(redondo.className).toMatch(/size-24/);
-    expect(redondo.className).toMatch(/hover:bg-primary/);
-    expect(redondo.querySelector("svg")?.getAttribute("data-pictograma")).toBe("microfono");
+    render(<Arnes puedeEnviar onEnviar={enviar} />);
+    expect(screen.queryByRole("button", { name: /hablar/i })).toBeNull();
+    const boton = screen.getByRole("button", { name: "Enviar" });
+    expect(boton.getAttribute("type")).toBe("submit");
+    expect(boton.querySelector("svg")?.getAttribute("data-pictograma")).toBe("derecha");
+    await u.click(boton);
+    expect(enviar).toHaveBeenCalledTimes(1);
   });
 
-  it("con el aviso ya aceptado, encender el interruptor graba de una vez; el botón redondo termina y deja grabar otra vez", async () => {
+  it("mientras graba se ve 'Grabando…' bajo el campo y el botón redondo termina la grabación", async () => {
     almacen.setItem(CLAVE_AVISO, "1");
-    fetchTranscribir(200, { texto: "uno" });
+    fetchTranscribir(200, { texto: "hola" });
     const u = userEvent.setup();
     render(<Arnes />);
     await u.click(hablar());
-    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
-    await u.click(await screen.findByRole("button", { name: /Grabando… toque para terminar/ }));
-    const otra = await screen.findByRole("button", { name: "Toque para hablar" });
-    await u.click(otra);
-    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+    expect(screen.getByText("Grabando… toque el micrófono para terminar")).toBeTruthy();
+    const parar = screen.getByRole("button", { name: /Grabando… toque para terminar/ });
+    expect(parar.className).toMatch(/rounded-full/);
+    await u.click(parar);
   });
 
-  it("'Prefiero escribir' deja el interruptor apagado", async () => {
-    const u = userEvent.setup();
-    render(<Arnes />);
-    await u.click(hablar());
-    await u.click(await screen.findByRole("button", { name: "Prefiero escribir" }));
-    expect(hablar().getAttribute("aria-checked")).toBe("false");
-  });
-
-  it("apagarlo quita el botón de micrófono y pasa el foco al campo de texto", async () => {
+  it("apenas termina de pasar la voz a texto, el texto queda en el campo y el cursor va ahí para corregirlo", async () => {
     almacen.setItem(CLAVE_AVISO, "1");
-    fetchTranscribir(200, { texto: "x" });
+    fetchTranscribir(200, { texto: "hola desde la voz" });
+    const alTexto = vi.fn();
     const u = userEvent.setup();
-    render(<Arnes />);
+    render(<Arnes onTexto={alTexto} />);
     await u.click(hablar());
-    await u.click(await screen.findByRole("button", { name: /Grabando… toque para terminar/ }));
-    await screen.findByRole("button", { name: "Toque para hablar" });
-    await u.click(hablar());
-    expect(hablar().getAttribute("aria-checked")).toBe("false");
-    expect(screen.queryByRole("button", { name: "Toque para hablar" })).toBeNull();
-    expect(document.activeElement).toBe(screen.getByLabelText("relato"));
-  });
-
-  it("si el micrófono está bloqueado, el interruptor vuelve a apagado", async () => {
-    almacen.setItem(CLAVE_AVISO, "1");
-    getUserMedia.mockRejectedValue(new DOMException("bloqueado", "NotAllowedError"));
-    const u = userEvent.setup();
-    render(<Arnes />);
-    await u.click(hablar());
-    await screen.findByRole("alert");
-    expect(hablar().getAttribute("aria-checked")).toBe("false");
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+    await u.click(await screen.findByRole("button", { name: /terminar/i }));
+    await waitFor(() => expect(alTexto).toHaveBeenCalledWith("hola desde la voz"));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("relato")));
   });
 });

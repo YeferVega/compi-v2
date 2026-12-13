@@ -70,7 +70,7 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
   it("tiene un h1, el campo del relato con su micrófono y los chips en una lista", () => {
     render(<Orientador />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("switch", { name: /hablar/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /hablar/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ver a dónde ir" })).toBeTruthy();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(5);
   });
@@ -86,7 +86,7 @@ describe("Pantalla de inicio (CA73, CA50, CA52)", () => {
   it("CA52: sin consentimiento, 'Hablar' muestra el aviso y no toca el micrófono", async () => {
     const u = userEvent.setup();
     render(<Orientador />);
-    await u.click(screen.getByRole("switch", { name: /hablar/i }));
+    await u.click(screen.getByRole("button", { name: /hablar/i }));
     await screen.findByRole("heading", { name: "Antes de hablar" });
     expect(getUserMedia).not.toHaveBeenCalled();
   });
