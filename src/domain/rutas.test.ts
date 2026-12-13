@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rutasJson from "@/data/rutas.json";
-import { RUTA_HUMANO, RUTA_URGENTE, crearMatriz } from "@/domain/rutas";
+import { RUTA_HUMANO, RUTA_URGENTE, RutaSchema, crearMatriz } from "@/domain/rutas";
 import { ETIQUETA_PUERTA, PUERTAS_PRINCIPALES } from "@/domain/puertas";
 
 function rutaMinima(id: string, extra: Record<string, unknown> = {}) {
@@ -103,5 +103,30 @@ describe("Puertas (las 6 autoridades principales a las que se puede acudir)", ()
       }),
     ]);
     expect(m.porId("z")).toMatchObject({ mensaje_empatico: "Gracias por contarnos.", fecha_revision: "2026-12-13" });
+  });
+});
+
+describe("¿Por qué este camino? (explicación fija por ruta, nunca de la IA)", () => {
+  const matriz = crearMatriz(rutasJson);
+
+  it("cada ruta real trae una explicación de 3 a 5 frases", () => {
+    for (const r of matriz.rutas) {
+      expect(r.explicacion.length, r.id).toBeGreaterThanOrEqual(3);
+      expect(r.explicacion.length, r.id).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("la explicación no trae enlaces ni números de normas nuevos (la norma sale de 'normas')", () => {
+    for (const r of matriz.rutas) {
+      for (const frase of r.explicacion) {
+        expect(frase, r.id).not.toMatch(/https?:|ley \d|decreto \d|art[íi]culo \d/i);
+      }
+    }
+  });
+
+  it("sin explicación, la ruta queda con lista vacía", () => {
+    const [primera] = rutasJson as unknown[];
+    const sin = { ...(primera as Record<string, unknown>), explicacion: undefined };
+    expect(RutaSchema.parse(sin).explicacion).toEqual([]);
   });
 });

@@ -50,6 +50,8 @@ export const RutaSchema = z.object({
   puertas_alternativas: z.array(z.enum(PUERTAS)).default([]),
   /** Frase que reconoce lo que vive la persona; va antes de la ayuda (diseño informado por el trauma). */
   mensaje_empatico: z.string().min(1).optional(),
+  /** "¿Por qué este camino?": frases sencillas que explican el proceso. Texto fijo, revisable; nunca lo escribe la IA. */
+  explicacion: z.array(z.string().min(1)).default([]),
   /** Última revisión del contenido (AAAA-MM-DD). */
   fecha_revision: FechaSchema.optional(),
   fuentes: z.array(FuenteSchema).default([]),

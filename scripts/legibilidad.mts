@@ -25,7 +25,7 @@ const textos: [string, string[]][] = [
     r.id,
     [
       ...["autoridad", "costo", "por_que", "conciliacion_texto"].map((c) => String(r[c] ?? "")),
-      ...["pasos", "documentos", "alternativas"].flatMap((c) => lista(r, c)),
+      ...["pasos", "documentos", "alternativas", "explicacion"].flatMap((c) => lista(r, c)),
     ],
   ]),
   ["aviso de voz", [AVISO_VOZ.linea, AVISO_VOZ.texto]],

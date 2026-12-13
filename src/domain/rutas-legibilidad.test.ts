@@ -11,7 +11,7 @@ describe("R12: lenguaje claro en la matriz de rutas", () => {
       r.costo,
       r.por_que,
       r.conciliacion_texto,
-      ...[...r.pasos, ...r.documentos, ...r.alternativas].map(oracion),
+      ...[...r.pasos, ...r.documentos, ...r.alternativas, ...r.explicacion].map(oracion),
     ]
       .filter(Boolean)
       .join("\n");

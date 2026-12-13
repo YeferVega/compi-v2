@@ -2,6 +2,7 @@
 
 import type { RefObject } from "react";
 import { AVISO_DERIVACION, AVISO_ORIENTACION, HABLA_CON_PERSONA } from "@/components/contenido-fijo";
+import { PorQueCamino } from "./PorQueCamino";
 import { BotonLeer } from "./BotonLeer";
 import { GuardarRuta } from "./GuardarRuta";
 import { Pictograma } from "./Pictograma";
@@ -23,6 +24,7 @@ export function PantallaRemision({ tituloRef, respuesta }: PantallaRemisionProps
       </h1>
       <p className="mt-3">{AVISO_DERIVACION}</p>
       <BotonLeer ruta={ruta} extra="mt-4" />
+      <PorQueCamino explicacion={ruta.explicacion} />
 
       <section className="mt-7 border-t-2 border-tinta pt-6">
         <Rotulo pictograma="persona">{HABLA_CON_PERSONA.titulo}</Rotulo>

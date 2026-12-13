@@ -25,6 +25,7 @@ const CAMPOS_PUBLICOS = [
   "puerta",
   "puertas_alternativas",
   "mensaje_empatico",
+  "explicacion",
   "fecha_revision",
 ] as const satisfies ReadonlyArray<keyof Ruta>;
 
@@ -64,6 +65,7 @@ const RutaPublicaSchema = z.object({
   puerta: z.enum(PUERTAS),
   puertas_alternativas: z.array(z.enum(PUERTAS)),
   mensaje_empatico: z.string().optional(),
+  explicacion: z.array(z.string()),
   fecha_revision: z.string().optional(),
 });
 

@@ -8,6 +8,7 @@ import { BotonLeer } from "./BotonLeer";
 import { claseBoton } from "./boton";
 import { GuardarRuta } from "./GuardarRuta";
 import { Desplegable } from "./Desplegable";
+import { PorQueCamino } from "./PorQueCamino";
 import { Pictograma } from "./Pictograma";
 import { Resaltado, Rotulo } from "./Rotulo";
 import { Redactor } from "./Redactor";
@@ -129,6 +130,7 @@ export function PantallaTarjeta({ tituloRef, respuesta, relacionadas, onReinicia
           <BotonLeer ruta={ruta} extra="mt-4" />
         </div>
       </div>
+      <PorQueCamino explicacion={ruta.explicacion} extra="mt-5" />
 
       <section className="mt-7 rounded-md border-2 border-tinta p-4">
         <Rotulo pictograma="lleva">Qué llevar y qué hacer</Rotulo>

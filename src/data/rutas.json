@@ -27,6 +27,12 @@
     ],
     "autoridad": "Primero, un centro de conciliación gratuito (Casa de Justicia, consultorio jurídico o conciliador en equidad). Si no hay acuerdo, un juez civil municipal o de pequeñas causas.",
     "por_que": "Los problemas de arriendo de vivienda se pueden arreglar con un acuerdo. Si no hay acuerdo, los decide un juez civil, según cuánto dinero esté en juego.",
+    "explicacion": [
+      "Un problema de arriendo es un desacuerdo entre dos personas sobre un contrato. Por eso se puede arreglar hablando.",
+      "El conciliador es una persona neutral. No toma partido: les ayuda a llegar a un acuerdo que los dos firman.",
+      "Lo que firmen en la conciliación se debe cumplir. Si la otra persona no cumple, ese papel le sirve ante el juez.",
+      "Si no hay acuerdo, decide un juez. Ir primero a conciliar suele ser más rápido y no cuesta nada."
+    ],
     "normas": [
       {
         "cita": "Ley 820 de 2003 (arriendo de vivienda urbana)",
@@ -120,6 +126,12 @@
     ],
     "autoridad": "Primero, un centro de conciliación gratuito. Si no le pagan, un juez de pequeñas causas o civil municipal, según el monto.",
     "por_que": "Cobrar una deuda es un asunto civil. El juez que lo decide depende de cuánto dinero le deben; en deudas pequeñas existe un proceso más sencillo.",
+    "explicacion": [
+      "Que le deban plata es un asunto entre dos personas. El Estado no cobra por usted: usted tiene que pedirlo.",
+      "Primero se intenta un acuerdo con un conciliador. Muchas deudas se arreglan ahí, con un plan de pagos.",
+      "Si no le pagan, decide un juez. En deudas pequeñas hay un proceso más sencillo.",
+      "Por eso es tan importante guardar pruebas: mensajes, recibos, transferencias o testigos."
+    ],
     "normas": [
       {
         "cita": "Código General del Proceso, Ley 1564 de 2012, arts. 17, 25 y 419",
@@ -204,6 +216,12 @@
     ],
     "autoridad": "Para acordar la cuota: Comisaría de Familia, Bienestar Familiar (ICBF) o un centro de conciliación. Si no hay acuerdo, un juez de familia.",
     "por_que": "La cuota de alimentos protege los derechos de niños, niñas y adolescentes. Primero se busca un acuerdo ante una autoridad de familia; si no lo hay, decide un juez de familia.",
+    "explicacion": [
+      "Los niños y niñas tienen derecho a que sus dos padres respondan por sus gastos. Eso es la cuota de alimentos.",
+      "La Comisaría de Familia y el ICBF existen para proteger a los niños. Por eso le ayudan a fijar la cuota gratis.",
+      "Primero se busca un acuerdo. Lo que se acuerde ahí queda por escrito y se debe cumplir.",
+      "Si no hay acuerdo o no se cumple, el caso pasa a un juez de familia."
+    ],
     "normas": [
       {
         "cita": "Código de la Infancia y la Adolescencia, Ley 1098 de 2006",
@@ -291,6 +309,12 @@
     ],
     "autoridad": "Inspección de Policía de su localidad. Si vive en conjunto o edificio, primero el comité de convivencia o la administración.",
     "por_que": "El ruido, las mascotas y otros problemas entre vecinos son comportamientos de convivencia. Los atiende la Policía y los decide un inspector de Policía.",
+    "explicacion": [
+      "El ruido, las mascotas o los muros entre vecinos son asuntos de convivencia. No son delitos.",
+      "Por eso los atiende la Inspección de Policía. El inspector puede ordenar que se corrija el problema.",
+      "Hablar con el vecino o conciliar suele ser lo más rápido. Un conciliador en equidad le ayuda gratis.",
+      "Anotar fechas y guardar fotos o audios le sirve para mostrar lo que pasa."
+    ],
     "normas": [
       {
         "cita": "Código Nacional de Seguridad y Convivencia Ciudadana, Ley 1801 de 2016",
@@ -371,6 +395,12 @@
     "datos_que_cambian_la_ruta": [],
     "autoridad": "Comisaría de Familia. Si está en peligro ahora, llame al 123.",
     "por_que": "La Comisaría de Familia puede darle de urgencia una orden para protegerle. La orden también cubre a su familia. Se llama medida de protección.",
+    "explicacion": [
+      "Nadie tiene derecho a hacerle daño, aunque sea de su familia o su pareja.",
+      "La Comisaría de Familia puede darle una orden de protección rápido. La orden obliga a la otra persona a alejarse.",
+      "Por eso no tiene que llegar a un acuerdo con quien le hace daño. La violencia no se concilia.",
+      "Si está en peligro ahora, el 123 es lo primero. La Comisaría viene después."
+    ],
     "normas": [
       {
         "cita": "Ley 2126 de 2021 (Comisarías de Familia)",
@@ -447,6 +477,12 @@
     ],
     "autoridad": "Primero, reclamo directo al vendedor o fabricante. Si no le responden o le niegan la garantía, la Superintendencia de Industria y Comercio (SIC).",
     "por_que": "Las personas que compran tienen derecho a la garantía. Si la empresa no cumple, la SIC puede resolver el caso.",
+    "explicacion": [
+      "Cuando usted compra algo, la empresa le debe responder si sale malo o no llega. Eso es la garantía.",
+      "Primero hay que reclamarle a la empresa por escrito. Así queda la prueba de que usted pidió la solución.",
+      "Si la empresa no responde o dice que no, la Superintendencia de Industria y Comercio (SIC) puede obligarla.",
+      "La SIC actúa como un juez para estos casos. Puede ordenar que le cambien el producto o le devuelvan la plata."
+    ],
     "normas": [
       {
         "cita": "Estatuto del Consumidor, Ley 1480 de 2011",
@@ -514,6 +550,12 @@
     ],
     "autoridad": "Fiscalía General de la Nación o Policía, para presentar una denuncia. Si está en peligro, llame al 123.",
     "por_que": "Los delitos los investiga la Fiscalía. La denuncia es el primer paso.",
+    "explicacion": [
+      "Algunos hechos son delitos, como un robo, una estafa o una amenaza. Esos los investiga la Fiscalía.",
+      "La denuncia es el aviso oficial de lo que pasó. Sin denuncia, la Fiscalía no puede empezar a investigar.",
+      "Guarde el número de la denuncia. Con él puede preguntar cómo va su caso.",
+      "Si está en peligro, llame al 123 primero."
+    ],
     "normas": [
       {
         "cita": "Código de Procedimiento Penal, Ley 906 de 2004",
@@ -564,6 +606,12 @@
     "datos_que_cambian_la_ruta": [],
     "autoridad": "Casa de Justicia o consultorio jurídico de una universidad. Allí le orientan gratis.",
     "por_que": "No tenemos certeza de cuál es la entidad correcta para su caso. Una persona puede revisarlo con usted y decirle a dónde ir.",
+    "explicacion": [
+      "Su caso puede tener varias salidas, y no queremos darle una ruta equivocada.",
+      "En la Casa de Justicia o en un consultorio jurídico, una persona escucha su caso completo.",
+      "Esa persona le dice a qué entidad ir y si debe conciliar antes. No le cuesta nada.",
+      "Llevar lo que pasó por escrito, con fechas, le ayuda a que la cita rinda."
+    ],
     "normas": [
       {
         "cita": "Ley 2113 de 2021 (consultorios jurídicos)",

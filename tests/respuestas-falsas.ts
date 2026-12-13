@@ -35,6 +35,7 @@ export function respuestaRuta(cambios: Partial<Omit<Ruta, "tipo" | "ruta">> & { 
       validado: true,
       puerta: "comisaria",
       puertas_alternativas: [],
+      explicacion: ["EXPLICA-UNO la entidad hace esto.", "EXPLICA-DOS por eso va ahí."],
       ...ruta,
     },
   };

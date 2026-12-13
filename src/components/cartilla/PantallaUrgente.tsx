@@ -6,6 +6,7 @@ import type { RefObject } from "react";
 import { NAVEGAR_SEGURO, URGENTE } from "@/components/contenido-fijo";
 import { claseBoton } from "./boton";
 import { Desplegable } from "./Desplegable";
+import { PorQueCamino } from "./PorQueCamino";
 import { ListaDePasos, type RespuestaRuta } from "./PantallaTarjeta";
 import { Pictograma } from "./Pictograma";
 import { Rotulo } from "./Rotulo";
@@ -43,6 +44,7 @@ export function PantallaUrgente({ tituloRef, respuesta, onReiniciar }: PantallaU
       {/* Lectura en voz alta: la tarjeta anterior la ofrecía también en urgencia. Va después del 123. */}
       <BotonLeer ruta={ruta} extra="mt-4" />
       <p className="mt-2 text-suave">{URGENTE.audifonos}</p>
+      <PorQueCamino explicacion={ruta.explicacion} />
 
       <h2 className="mt-7 mb-3 font-bold">{URGENTE.lineasTitulo}</h2>
       <ul className="flex flex-col gap-2.5">
