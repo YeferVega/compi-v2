@@ -1,0 +1,63 @@
+[
+  {
+    "id": "derecho_peticion",
+    "titulo": "Derecho de petición",
+    "para_que": "Sirve para pedirle a una entidad información, documentos o una respuesta.",
+    "campos": [
+      { "id": "ciudad", "etiqueta": "Ciudad o municipio donde está", "ayuda": "Por ejemplo: Soacha.", "tipo": "texto", "obligatorio": true },
+      { "id": "fecha", "etiqueta": "Fecha de hoy", "ayuda": "Escoja el día en que lo va a entregar.", "tipo": "fecha", "obligatorio": true },
+      { "id": "entidad", "etiqueta": "Entidad a la que le escribe", "ayuda": "Por ejemplo: Alcaldía de Soacha.", "tipo": "texto", "obligatorio": true },
+      { "id": "nombre", "etiqueta": "Su nombre completo", "ayuda": "Como aparece en su cédula.", "tipo": "texto", "obligatorio": true },
+      { "id": "documento", "etiqueta": "Tipo y número de su documento", "ayuda": "Por ejemplo: cédula 1.234.567.890.", "tipo": "texto", "obligatorio": true },
+      { "id": "hechos", "etiqueta": "Qué pasó", "ayuda": "Cuente los hechos en orden. Ponga las fechas si las tiene.", "tipo": "texto_largo", "obligatorio": true },
+      { "id": "peticion", "etiqueta": "Qué le pide a la entidad", "ayuda": "Sea concreto. Por ejemplo: copia de mi historia clínica.", "tipo": "texto_largo", "obligatorio": true },
+      { "id": "anexos", "etiqueta": "Documentos que adjunta", "ayuda": "Por ejemplo: copia de la cédula.", "tipo": "texto_largo", "obligatorio": false },
+      { "id": "direccion", "etiqueta": "Dirección para recibir la respuesta", "ayuda": "Calle o carrera, barrio y ciudad.", "tipo": "texto", "obligatorio": true },
+      { "id": "contacto", "etiqueta": "Correo o teléfono", "ayuda": "Sirve si la entidad quiere llamarle.", "tipo": "texto", "obligatorio": false }
+    ],
+    "cuerpo": "{{ciudad}}, {{fecha}}\n\nSeñores\n{{entidad}}\n\nAsunto: Derecho de petición\n\nYo, {{nombre}}, con {{documento}}, presento este derecho de petición con base en el artículo 23 de la Constitución Política y la Ley 1755 de 2015.\n\nHechos\n{{hechos}}\n\nPetición\n{{peticion}}\n\nDocumentos que adjunto: {{anexos}}\n\nRecibiré la respuesta en esta dirección: {{direccion}}\n\nCorreo o teléfono: {{contacto}}\n\nAtentamente,\n\n\n______________________________\n{{nombre}}\n{{documento}}",
+    "validada": false
+  },
+  {
+    "id": "reclamo_garantia",
+    "titulo": "Reclamo por garantía",
+    "para_que": "Sirve para pedir la garantía de un producto que salió malo.",
+    "campos": [
+      { "id": "ciudad", "etiqueta": "Ciudad o municipio donde está", "ayuda": "Por ejemplo: Medellín.", "tipo": "texto", "obligatorio": true },
+      { "id": "fecha", "etiqueta": "Fecha de hoy", "ayuda": "Escoja el día en que lo va a entregar.", "tipo": "fecha", "obligatorio": true },
+      { "id": "empresa", "etiqueta": "Empresa a la que le escribe", "ayuda": "El nombre de la tienda o del fabricante.", "tipo": "texto", "obligatorio": true },
+      { "id": "nombre", "etiqueta": "Su nombre completo", "ayuda": "Como aparece en su cédula.", "tipo": "texto", "obligatorio": true },
+      { "id": "documento", "etiqueta": "Tipo y número de su documento", "ayuda": "Por ejemplo: cédula 1.234.567.890.", "tipo": "texto", "obligatorio": true },
+      { "id": "producto", "etiqueta": "Producto que compró", "ayuda": "Por ejemplo: nevera marca X, modelo Y.", "tipo": "texto", "obligatorio": true },
+      { "id": "fecha_compra", "etiqueta": "Cuándo lo compró", "ayuda": "Si no recuerda el día, escriba el mes y el año.", "tipo": "texto", "obligatorio": true },
+      { "id": "factura", "etiqueta": "Número de la factura", "ayuda": "Está en el recibo de compra.", "tipo": "texto", "obligatorio": false },
+      { "id": "falla", "etiqueta": "Qué falla tiene", "ayuda": "Cuente qué pasa y desde cuándo.", "tipo": "texto_largo", "obligatorio": true },
+      { "id": "solicitud", "etiqueta": "Qué pide", "ayuda": "Escriba una: la reparación, el cambio o la devolución del dinero.", "tipo": "texto", "obligatorio": true },
+      { "id": "direccion", "etiqueta": "Dirección para recibir la respuesta", "ayuda": "Calle o carrera, barrio y ciudad.", "tipo": "texto", "obligatorio": true },
+      { "id": "contacto", "etiqueta": "Correo o teléfono", "ayuda": "Sirve si la empresa quiere llamarle.", "tipo": "texto", "obligatorio": false }
+    ],
+    "cuerpo": "{{ciudad}}, {{fecha}}\n\nSeñores\n{{empresa}}\n\nAsunto: Reclamo por garantía de {{producto}}\n\nYo, {{nombre}}, con {{documento}}, compré {{producto}} en esta fecha: {{fecha_compra}}.\n\nFactura número: {{factura}}\n\nEl producto tiene esta falla:\n{{falla}}\n\nCon base en la garantía legal de la Ley 1480 de 2011 (Estatuto del Consumidor), les pido {{solicitud}}.\n\nRecibiré la respuesta en esta dirección: {{direccion}}\n\nCorreo o teléfono: {{contacto}}\n\nAtentamente,\n\n\n______________________________\n{{nombre}}\n{{documento}}",
+    "validada": false
+  },
+  {
+    "id": "solicitud_conciliacion",
+    "titulo": "Solicitud de conciliación",
+    "para_que": "Sirve para pedir una cita con un conciliador y buscar un acuerdo.",
+    "campos": [
+      { "id": "ciudad", "etiqueta": "Ciudad o municipio donde está", "ayuda": "Por ejemplo: Bogotá.", "tipo": "texto", "obligatorio": true },
+      { "id": "fecha", "etiqueta": "Fecha de hoy", "ayuda": "Escoja el día en que lo va a entregar.", "tipo": "fecha", "obligatorio": true },
+      { "id": "centro", "etiqueta": "Centro al que lo lleva", "ayuda": "Por ejemplo: Casa de Justicia de Kennedy. Puede dejarlo en blanco.", "tipo": "texto", "obligatorio": false },
+      { "id": "nombre", "etiqueta": "Su nombre completo", "ayuda": "Como aparece en su cédula.", "tipo": "texto", "obligatorio": true },
+      { "id": "documento", "etiqueta": "Tipo y número de su documento", "ayuda": "Por ejemplo: cédula 1.234.567.890.", "tipo": "texto", "obligatorio": true },
+      { "id": "otra_persona", "etiqueta": "Con quién quiere llegar a un acuerdo", "ayuda": "El nombre de la otra persona o de la empresa.", "tipo": "texto", "obligatorio": true },
+      { "id": "contacto_otra", "etiqueta": "Dónde se puede citar a esa persona", "ayuda": "Su dirección, teléfono o correo. Si no lo sabe, escriba: no lo sé.", "tipo": "texto", "obligatorio": true },
+      { "id": "hechos", "etiqueta": "Qué pasó", "ayuda": "Cuente los hechos en orden. Ponga las fechas si las tiene.", "tipo": "texto_largo", "obligatorio": true },
+      { "id": "pretensiones", "etiqueta": "Qué quiere lograr", "ayuda": "Por ejemplo: que me devuelva el depósito de $800.000.", "tipo": "texto_largo", "obligatorio": true },
+      { "id": "pruebas", "etiqueta": "Documentos y pruebas que lleva", "ayuda": "Por ejemplo: contrato, recibos o mensajes.", "tipo": "texto_largo", "obligatorio": false },
+      { "id": "direccion", "etiqueta": "Su dirección", "ayuda": "Calle o carrera, barrio y ciudad.", "tipo": "texto", "obligatorio": true },
+      { "id": "contacto", "etiqueta": "Su correo o teléfono", "ayuda": "Sirve para avisarle la fecha de la cita.", "tipo": "texto", "obligatorio": false }
+    ],
+    "cuerpo": "{{ciudad}}, {{fecha}}\n\nSeñores\nCentro de conciliación: {{centro}}\n\nAsunto: Solicitud de conciliación\n\nYo, {{nombre}}, con {{documento}}, pido que se cite a una audiencia de conciliación a {{otra_persona}}. Se le puede citar en: {{contacto_otra}}.\n\nHechos\n{{hechos}}\n\nLo que pido\n{{pretensiones}}\n\nPruebas y documentos: {{pruebas}}\n\nPresento esta solicitud con base en la Ley 2220 de 2022 (Estatuto de Conciliación).\n\nMi dirección: {{direccion}}\n\nCorreo o teléfono: {{contacto}}\n\nAtentamente,\n\n\n______________________________\n{{nombre}}\n{{documento}}",
+    "validada": false
+  }
+]
