@@ -86,6 +86,19 @@ describe("migración 0000_inicial (CA30)", () => {
     }
   });
 
+  it("puedeEscribir también detecta un rol que solo puede borrar o vaciar la tabla", async () => {
+    await client.exec("DROP ROLE IF EXISTS rol_borrador; CREATE ROLE rol_borrador NOLOGIN; GRANT USAGE ON SCHEMA public TO rol_borrador; GRANT SELECT, DELETE ON public.contenido TO rol_borrador;");
+    await client.exec("DROP ROLE IF EXISTS rol_vaciador; CREATE ROLE rol_vaciador NOLOGIN; GRANT USAGE ON SCHEMA public TO rol_vaciador; GRANT SELECT, TRUNCATE ON public.contenido TO rol_vaciador;");
+    for (const rol of ["rol_borrador", "rol_vaciador"]) {
+      await client.exec(`SET ROLE ${rol}`);
+      try {
+        expect(await puedeEscribir(db)).toBe(true);
+      } finally {
+        await client.exec("RESET ROLE");
+      }
+    }
+  });
+
   it("solo acepta los tipos conocidos", async () => {
     await expect(crearContenidoPg(db).guardar([fila(1, { tipo: "otro" as "faq" })])).rejects.toThrow();
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Candidato, FaqRepositorio } from "@/domain/faq/match";
-import { crearGetFaq } from "@/server/http/faq";
+import { crearGetFaq, umbralFaq } from "@/server/http/faq";
 
 const cand = (n: number, cambios: Partial<Candidato> = {}): Candidato => ({
   fuente_url: `https://www.minjusticia.gov.co/legalapp/${n}`,
@@ -163,5 +163,18 @@ describe("GET /api/faq", () => {
     const r = await GET(pedir(q("deposito")));
     expect(r.status).toBe(503);
     expect(log).toHaveBeenCalledWith("[faq] TimeoutError");
+  });
+});
+
+describe("umbralFaq (configuración)", () => {
+  it("por defecto es 0.6, calibrado con los datos reales de Neon", () => {
+    expect(umbralFaq(undefined)).toBe(0.6);
+    expect(umbralFaq("")).toBe(0.6);
+  });
+
+  it("acepta un valor de 0 a 1 y descarta los inválidos", () => {
+    expect(umbralFaq("0.45")).toBe(0.45);
+    expect(umbralFaq("1.5")).toBe(0.6);
+    expect(umbralFaq("abc")).toBe(0.6);
   });
 });

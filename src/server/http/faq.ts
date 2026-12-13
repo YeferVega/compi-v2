@@ -1,9 +1,19 @@
 import "server-only";
+import { z } from "zod";
 import { elegir, prepararConsulta, type FaqRepositorio } from "@/domain/faq/match";
 import { errorJson, tipoDeError } from "@/server/errores";
 
 export const MIN_Q = 2;
 export const MAX_Q = 200;
+
+/** Calibrado contra Neon (924 ítems): pertinentes 0.62–0.79, impertinentes ≤ 0.58. Ver features/faq-busqueda.md. [config] */
+export const UMBRAL_FAQ_POR_DEFECTO = 0.6;
+
+/** Umbral desde FAQ_UMBRAL (0..1); si falta o es inválido, el valor calibrado. */
+export function umbralFaq(valor: string | undefined): number {
+  const r = z.coerce.number().min(0).max(1).safeParse(valor || UMBRAL_FAQ_POR_DEFECTO);
+  return r.success ? r.data : UMBRAL_FAQ_POR_DEFECTO;
+}
 
 export interface DependenciasFaq {
   /** null si no hay base de datos configurada (sin DATABASE_URL). */

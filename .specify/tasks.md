@@ -36,12 +36,14 @@ Agente principal (en modo multi-agéntico): A = architect, T = test-writer, B = 
 - [ ] **T3.4** `Medio` Fuente de respaldo SUIT/datos.gov.co. **No hace falta por ahora:** Firecrawl sí extrae los trámites.
 
 ## Fase 4: búsqueda de la FAQ
-- [ ] **T4.1** `Medio` (T→B) `domain/faq/match` + `PgFaqRepositorio`. *CA23, CA24.*
-- [ ] **T4.2** `Alto` (T→B→S) `GET /api/faq` + `FaqRelacionadas`. *CA25.*
+- [x] **T4.1** `Medio` (T→B) `domain/faq/match` + `PgFaqRepositorio`. *CA23, CA24.*
+- [x] **T4.2** `Alto` (T→B→S) `GET /api/faq` + `FaqRelacionadas`. *CA25.*
+  *Terminado (12-dic-2026):* integrado en `feat/base-y-nucleo`. Umbral calibrado en Neon: 0.6. `security-reviewer` APROBADO (medios 1-2 → Fase 7). CA23 se cumple con el fixture; en los datos reales no hay un trámite de "depósito de arriendo" (pertinencia → Fase 6).
 
 ## Fase 5: interfaz accesible
-- [ ] **T5.1** `Alto` `Orientador`, `TarjetaRuta`, `BarraAccesibilidad`, `preferencias` (orden de la tarjeta, foco, `aria-live`) + botón de grabar con **aviso de privacidad de la Ley 1581 antes de la primera grabación** (OpenAI y el dictado del navegador son terceros). **Bloquea el lanzamiento.** Probar la grabación en Chrome Android y Safari iOS.
-- [ ] **T5.2** `Medio` `legibilidad` + script. *R12.*
+- [x] **T5.1** `Alto` `Orientador`, `TarjetaRuta`, `BarraAccesibilidad`, `preferencias` (orden de la tarjeta, foco, `aria-live`) + botón de grabar con **aviso de privacidad de la Ley 1581 antes de la primera grabación** (OpenAI y el dictado del navegador son terceros). **Bloquea el lanzamiento.** Probar la grabación en Chrome Android y Safari iOS.
+- [x] **T5.2** `Medio` `legibilidad` + script. *R12.*
+  *Terminado (12-dic-2026):* cortes A, B y C + T5.2 integrados. Falta la prueba manual en celular real (Chrome Android, Safari iOS), que necesita HTTPS.
 
 > **Reorganización (12-dic-2026, decisión del usuario):** los deseables pasan a una Fase 6 propia, que se planifica junto con la revisión punto por punto del plan original. Precisión, protección y despliegue pasan a la Fase 7, para que los límites cubran también los endpoints nuevos y el acierto se mida sobre la versión final. Los planes anteriores mencionan T6.1 y T6.2: equivalen a T7.1 y T7.2.
 

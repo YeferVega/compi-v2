@@ -71,5 +71,6 @@ Medir el acierto real del clasificador (T6.1) y publicar Compi en Vercel + Neon 
 - [ ] 7. **Con confirmación:** desplegar → `humo` + `evaluar` (CA67). La apertura al público exige T5.1 (aviso de la Ley 1581).
 
 ## Decisiones
+- 2026-12-12 Pendientes de la revisión de seguridad de las fases 4-5 (APROBADO, medios 1-2): `/api/faq` necesita límite por IP (30/min) y un tope de concurrencia; el plazo de 3 s no cancela la consulta en Neon, así que hay que poner `statement_timeout` (p. ej. 2 s) al rol `compi_lectura` y, si crece la tabla, un índice GIN `gin_trgm_ops` sobre `f_unaccent(lower(titulo))` para `word_similarity`. Baja 4: la verificación de solo lectura se memoriza por instancia.
 - 2026-12-12 Pasa a ser la Fase 7 (decisión del usuario): se ejecuta después de la Fase 6 de nuevas características, y sus límites, tope de gasto y `maxDuration` deben cubrir también `/api/asistente` y `/api/redactar`.
 - 2026-12-12 Propuesta: rate limiting con Vercel Firewall + memoria por instancia; tabla en Postgres descartada (§4); Upstash solo si hace falta — ver "Diseño".

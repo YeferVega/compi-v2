@@ -48,13 +48,15 @@ export function crearContenidoPg<E extends Record<string, unknown>>(
 }
 
 /**
- * true si el usuario de esta conexión puede escribir en `contenido`.
+ * true si el usuario de esta conexión puede modificar `contenido` (insertar, actualizar, borrar o vaciar).
  * La app debe conectarse con un usuario de `compi_lectura`: si da true, la configuración está mal.
  */
 export async function puedeEscribir<E extends Record<string, unknown>>(db: PgDatabase<PgQueryResultHKT, E>): Promise<boolean> {
   const filas = await db.execute<{ escribe: boolean }>(
     sql`SELECT has_table_privilege(current_user, 'public.contenido', 'INSERT')
-           OR has_table_privilege(current_user, 'public.contenido', 'UPDATE') AS escribe`,
+           OR has_table_privilege(current_user, 'public.contenido', 'UPDATE')
+           OR has_table_privilege(current_user, 'public.contenido', 'DELETE')
+           OR has_table_privilege(current_user, 'public.contenido', 'TRUNCATE') AS escribe`,
   );
   const resultado = filas as unknown as { rows?: { escribe: boolean }[] } | { escribe: boolean }[];
   const fila = Array.isArray(resultado) ? resultado[0] : resultado.rows?.[0];

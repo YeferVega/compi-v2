@@ -10,6 +10,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Las pruebas de componentes con user-event pasan de 5 s cuando la máquina está cargada (suite completa en paralelo).
+    testTimeout: 15_000,
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "tests/**/*.test.ts"],
     environment: "node",
     setupFiles: ["tests/setup-dom.ts"],

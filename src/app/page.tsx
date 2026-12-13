@@ -1,5 +1,5 @@
 import { BarraAccesibilidad } from "@/components/BarraAccesibilidad";
-import { Orientador } from "@/components/Orientador";
+import { OrientadorConFaq } from "@/components/OrientadorConFaq";
 
 export default function Inicio() {
   return (
@@ -12,9 +12,7 @@ export default function Inicio() {
       </header>
 
       <main id="contenido" className="flex flex-1 flex-col">
-        {/* Integración Fase 4: pasar relacionadas={(consulta) => <FaqRelacionadas consulta={consulta} />}.
-            `consulta` es ruta.problema (≤200); el Orientador no llama a esta función con urgencia ni derivación. */}
-        <Orientador />
+        <OrientadorConFaq />
       </main>
 
       <footer className="bg-pie text-sobre-pie">
