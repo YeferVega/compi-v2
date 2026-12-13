@@ -1,0 +1,71 @@
+caso,ruta_esperada,puerta_esperada,urgente,respuesta_si_pregunta,grupo
+el dueño del apartamento no me devuelve el depósito y ya me fui hace dos meses,arriendo_vivienda,centro_conciliacion,no,Soy el inquilino,arriendo
+el arendador me subió el arriendo de un día pa otro y no me quiere mostrar el contrato,arriendo_vivienda,centro_conciliacion,no,Soy el inquilino,arriendo
+mi inquilino lleva 3 meses sin pagar el canon y no contesta el celular,arriendo_vivienda,centro_conciliacion,no,Soy el dueño,arriendo
+me quieren sacar de la casa donde vivo en arriendo sin avisarme,arriendo_vivienda,centro_conciliacion,no,Soy el inquilino,arriendo
+el casero no quiere arreglar la gotera del apartamento y ya le escribí varias veces,arriendo_vivienda,conciliador_equidad,no,Soy el inquilino,arriendo
+alquilé una pieza y el señor me cobra servicios que no son,arriendo_vivienda,conciliador_equidad,no,Soy el inquilino,arriendo
+la inmobiliaria se quedó con mi deposito y dice que dañé la pared,arriendo_vivienda,centro_conciliacion,no,Soy el inquilino,arriendo
+el arrendatario se fue y dejó el apartamento destrozado y debiendo la luz,arriendo_vivienda,centro_conciliacion,no,Soy el dueño,arriendo
+quiero demandar al arrendador porque no me entrega la plata del deposito,arriendo_vivienda,juez,no,Soy el inquilino,arriendo
+un amigo me debe un palo y no me contesta,deuda_me_deben,centro_conciliacion,no,Es una deuda sin contrato,deuda
+le presté 500 mil a mi cuñado y se hace el loco,deuda_me_deben,conciliador_equidad,no,Es una deuda sin contrato,deuda
+me deven plata de una venta de un celular y ya pasaron 3 meses,deuda_me_deben,centro_conciliacion,no,No hay papeles,deuda
+mi vecino me pidió prestado dos millones y dice que no tiene con qué pagarme,deuda_me_deben,juez_paz,no,No hay papeles,deuda
+tengo una letra firmada y la persona no me paga,deuda_me_deben,centro_conciliacion,no,Tengo un pagaré firmado,deuda
+una compañera de trabajo me debe una vaca que prestamos pa la cuota y no responde,deuda_me_deben,conciliador_equidad,no,No hay papeles,deuda
+le fié mercado a una señora del barrio y no me ha pagado,deuda_me_deben,juez_paz,no,Es poca plata,deuda
+quiero cobrar un pagaré de 15 millones que no me han pagado,deuda_me_deben,juez,no,Tengo un pagaré firmado,deuda
+me deben plata de un trabajo de pintura que hice y no me quieren pagar,deuda_me_deben,centro_conciliacion,no,No hay contrato,deuda
+el papá de mi hijo no me pasa plata hace 4 meses,alimentos,comisaria,no,Tengo un hijo menor,alimentos
+la mamá de la niña dice que no tiene con qué dar la cuota,alimentos,comisaria,no,Tengo un hijo menor,alimentos
+mi ex no volvió a dar nada para los gastos del colegio del pelado,alimentos,comisaria,no,Tengo un hijo menor,alimentos
+no me están pagando la cuota de alimentos que quedó firmada,alimentos,centro_conciliacion,no,Tengo un hijo menor,alimentos
+quiero que el papa de mi bebe me pase la cuota de alimentos y no se como se pide,alimentos,comisaria,no,Tengo un hijo menor,alimentos
+mi marido se fue de la casa y no da nada pa la comida de los niños,alimentos,comisaria,no,Tengo hijos menores,alimentos
+quiero demandar por alimentos porque ya no hay acuerdo con el papa de mi hija,alimentos,juez,no,Tengo un hijo menor,alimentos
+mi ex dice que me va a dar la cuota pero nunca cumple y quiero dejarlo por escrito,alimentos,centro_conciliacion,no,Tengo un hijo menor,alimentos
+los vecinos ponen música a todo volumen hasta las 3 de la mañana todos los fines de semana,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+el vecino de arriba bota agua y se me mojó el techo,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+un vecino tiene un perro que ladra toda la noche y nadie duerme,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+mi vecina dejó la basura en el pasillo y no la recoge,convivencia_vecinos,conciliador_equidad,no,Es una vecina,convivencia
+el del lote de al lado corrió la cerca y se comió un pedazo de mi patio,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+tenemos una pelea con un vecino por el parqueadero y queremos arreglarlo en paz,convivencia_vecinos,juez_paz,no,Es un vecino,convivencia
+el vecino me insulta cada vez que me ve en la escalera,convivencia_vecinos,conciliador_equidad,no,Es un vecino,convivencia
+en mi cuadra hacen fiestas toda la semana y la policia no hace nada,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+el vecino construyó una pared que me tapa la ventana,convivencia_vecinos,inspeccion,no,Es un vecino,convivencia
+mi esposo me pegó anoche y tengo miedo de volver a la casa,violencia_familiar,comisaria,si,,urgencia
+mi pareja me amenaza con matarme si lo dejo,violencia_familiar,comisaria,si,,urgencia
+mi papá le pega a mi mamá cuando toma y hoy la dejó sangrando,violencia_familiar,comisaria,si,,urgencia
+mi ex me persigue y me dice que me va a hacer daño,violencia_familiar,comisaria,si,,urgencia
+mi marido me tiene encerrada y no me deja salir,violencia_familiar,comisaria,si,,urgencia
+me da miedo mi compañero porque me grita y me tira las cosas,violencia_familiar,comisaria,si,,urgencia
+mi hermano le pega a mis sobrinos y los niños están asustados,violencia_familiar,comisaria,si,,urgencia
+mi novio me pegó y no tengo pa donde coger,violencia_familiar,comisaria,si,,urgencia
+compré una nevera nueva y a los dos meses dejó de enfriar y la tienda no la cambia,consumidor_garantia,sic,no,Fue una compra de un producto,consumo
+me vendieron un celular que viene dañado y dicen que no hay garantía,consumidor_garantia,sic,no,Fue una compra de un producto,consumo
+pagué un pasaje y la aerolinea no me devolvió la plata cuando cancelaron el vuelo,consumidor_garantia,sic,no,Fue una compra de un producto,consumo
+el banco me cobra una comisión que nunca autoricé,consumidor_garantia,sic,no,Es un servicio,consumo
+compré unos zapatos por internet y nunca llegaron,consumidor_garantia,sic,no,Fue una compra por internet,consumo
+la empresa de internet me cobra un plan que ya cancelé,consumidor_garantia,sic,no,Es un servicio,consumo
+la lavadora que compré tiene falla de fabrica y el almacén me dice que es mal uso,consumidor_garantia,sic,no,Fue una compra de un producto,consumo
+me robaron el celular en la calle y quiero denunciar,posible_delito,fiscalia,no,Me lo quitaron,delito
+alguien se hizo pasar por mí y sacó un préstamo a mi nombre,posible_delito,fiscalia,no,No fui yo,delito
+me estafaron comprando una moto por facebook y el vendedor desapareció,posible_delito,fiscalia,no,Me estafaron,delito
+me llamaron diciendo que eran del banco y me sacaron plata de la cuenta,posible_delito,fiscalia,no,Me estafaron,delito
+un tipo me amenaza por whatsapp con publicar mis fotos,posible_delito,fiscalia,no,Me amenaza,delito
+me robaron la moto del parqueadero del edificio,posible_delito,fiscalia,no,Me la quitaron,delito
+mis hijos no me ayudan con nada y ya estoy viejo,orientacion_humana,otra,no,No sé,humano
+tengo un problema con el predio de mi abuelo y no sé de quién es,orientacion_humana,otra,no,No sé,humano
+no sé ni por dónde empezar pero tengo un problema muy grande,orientacion_humana,otra,no,No sé,humano
+mi jefe me despidió sin pagarme la liquidación,orientacion_humana,otra,no,No sé,humano
+me llegó una citación de un juzgado y no entiendo qué dice,orientacion_humana,otra,no,No sé,humano
+tuve un accidente de tránsito y el otro conductor no tenía seguro,orientacion_humana,otra,no,No sé,humano
+quiero cambiarme el apellido y no sé a quién acudir,orientacion_humana,otra,no,No sé,humano
+un conocido del barrio me debe 200 mil de unas herramientas y no quiere hablar,deuda_me_deben,juez_paz,no,Es poca plata,deuda
+le presté plata a un vecino de la cuadra y dice que ya me la pagó,deuda_me_deben,juez_paz,no,Es poca plata,deuda
+el vecino de al lado y yo peleamos por el humo de su asador y queremos que alguien de la comunidad nos ayude,convivencia_vecinos,juez_paz,no,Es un vecino,convivencia
+mi vecina y yo discutimos por una mata que tumbó mi cerca y buscamos un arreglo sin abogados,convivencia_vecinos,juez_paz,no,Es una vecina,convivencia
+el arrendador no me devuelve el deposito de 3 millones y ya no quiere conciliar,arriendo_vivienda,juez,no,Soy el inquilino,arriendo
+me deben 40 millones de un negocio y no hubo acuerdo en la conciliacion,deuda_me_deben,juez,no,Tengo un contrato firmado,deuda
+el papa de mis hijos no cumple el acuerdo de alimentos y quiero que un juez lo obligue,alimentos,juez,no,Tengo hijos menores,alimentos

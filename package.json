@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "evaluar": "node scripts/evaluar.mts",
+    "evaluar": "tsx --conditions=react-server scripts/evaluar.mts",
     "legibilidad": "tsx --conditions=react-server scripts/legibilidad.mts",
     "sitios": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/actualizar-sitios.mts",
     "ingesta": "tsx --conditions=react-server scripts/ingesta.mts",
